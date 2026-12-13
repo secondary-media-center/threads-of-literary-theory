@@ -3,7 +3,7 @@ import { CanvasHud } from './components/CanvasHud';
 import { type CanvasCommand, LivingTheoryCanvas } from './components/LivingTheoryCanvas';
 import { OverlayMenus } from './components/OverlayMenus';
 import { type ChamberTab, TheoristDossier } from './components/TheoristDossier';
-import { type MenuPanel, TopBar } from './components/TopBar';
+import { type GuideTab, type MenuPanel, TopBar } from './components/TopBar';
 import { THEORISTS } from './data/literaryTheoryData';
 import type {
   DisplayMode,
@@ -76,6 +76,7 @@ export default function App() {
   const [displayMode, setDisplayMode] = useState<DisplayMode>(getInitialDisplayMode);
   const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialThemeMode);
   const [activeMenu, setActiveMenu] = useState<MenuPanel>('none');
+  const [lastGuideTab, setLastGuideTab] = useState<GuideTab>('reality');
   const [selectedId, setSelectedId] = useState<string>('plato');
   const [threadIllumination, setThreadIllumination] = useState<ThreadIllumination>({
     kind: 'ambient',
@@ -328,11 +329,18 @@ export default function App() {
     >
       <TopBar
         activeMenu={activeMenu}
+        selectedTheoristName={selectedTheorist.name}
         onSelectMenu={(menu) => {
           if (menu === 'works') {
             setWorksSearchSeed('');
           }
+          if (menu !== 'none') {
+            setLastGuideTab(menu);
+          }
           setActiveMenu(menu);
+        }}
+        onToggleGuide={() => {
+          setActiveMenu((curr) => (curr === 'none' ? lastGuideTab : 'none'));
         }}
         displayMode={displayMode}
         onSelectDisplayMode={handleSelectDisplayMode}
@@ -376,6 +384,7 @@ export default function App() {
             onJumpToTheorist={handleSelectTheorist}
             onOpenWorksSearch={(initialQuery = '') => {
               setWorksSearchSeed(initialQuery);
+              setLastGuideTab('works');
               setActiveMenu('works');
             }}
             onJumpToEra={handleJumpToEra}
@@ -505,6 +514,7 @@ export default function App() {
               }}
               onOpenWorksIndex={(initialQuery = '') => {
                 setWorksSearchSeed(initialQuery);
+                setLastGuideTab('works');
                 setActiveMenu('works');
               }}
               onClose={() => setDossierOpen(false)}
@@ -514,9 +524,18 @@ export default function App() {
 
         <OverlayMenus
           activeMenu={activeMenu}
+          selectedTheorist={selectedTheorist}
           themeMode={themeMode}
           threadIllumination={threadIllumination}
           initialWorksQuery={worksSearchSeed}
+          onSelectGuideTab={(tab) => {
+            setLastGuideTab(tab);
+            setActiveMenu(tab);
+          }}
+          onFocusTheorist={(id) => {
+            setIsTouring(false);
+            setSelectedId(id);
+          }}
           onClose={() => setActiveMenu('none')}
           onToggleAllThreads={handleToggleAllThreads}
           onToggleThread={handleToggleThread}

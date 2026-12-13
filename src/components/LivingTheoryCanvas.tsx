@@ -13,6 +13,10 @@ import {
   THREAD_LANE_ORDER,
   zoomCameraAroundPoint,
 } from '../utils/canvasLayout';
+import {
+  getCanvasNodeVisualState,
+  resolveNodeTapAction,
+} from '../utils/nodeInteraction';
 import { getThemePalette } from '../utils/themePalette';
 import { buildAllLineageEdges, getFullLineageReach } from '../utils/theoryGraph';
 import { getActiveThreadId, getSilkThreadVisuals } from '../utils/threadState';
@@ -692,11 +696,12 @@ export function LivingTheoryCanvas({
     }
   };
 
-  // Single click selects the thinker and opens/updates the docked monograph WITHOUT centering the canvas
+  // First tap/click lights up the thinker and lineage; tapping an already-lit thinker opens the monograph
   const handleNodeClick = (id: string) => {
     if (suppressNodeClickRef.current) return;
     onUserInteract();
-    onSelectTheorist(id, true);
+    const { nextSelectedId, openDossier } = resolveNodeTapAction(id, selectedId, dossierOpen);
+    onSelectTheorist(nextSelectedId, openDossier);
   };
 
   // Show subtle 9:16 Sero corner crop marks only when Sero mode is full-width (not Phone or split-view)
@@ -1230,7 +1235,7 @@ export function LivingTheoryCanvas({
               <text
                 x={56}
                 y={axisPos - 10}
-                fill={palette.textMuted}
+                fill={isPhoneMode ? palette.textSecondary : palette.textMuted}
                 fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -1415,17 +1420,17 @@ export function LivingTheoryCanvas({
           const inChain = isNodeInLineage(node.id);
           const isMatch = matchingIds.has(node.id);
 
-          const emphasis = !isMatch
-            ? 0.2
-            : isSelected || isHovered
-              ? 1
-              : threadIllumination.kind === 'all'
-                ? 0.94
-                : inChain
-                  ? 0.88
-                  : themeMode === 'light'
-                    ? 0.78
-                    : 0.65;
+          const { sigilEmphasis, labelOpacity, useBrightLifespan } = getCanvasNodeVisualState({
+            displayMode,
+            themeMode,
+            isSelected,
+            isHovered,
+            inChain,
+            isMatch,
+            threadIlluminationKind: threadIllumination.kind,
+          });
+          const emphasis = sigilEmphasis;
+          const lifespanColor = useBrightLifespan ? palette.textSecondary : palette.textMuted;
 
           const color =
             activeThreadId && node.theorist.threads.includes(activeThreadId)
@@ -1443,8 +1448,9 @@ export function LivingTheoryCanvas({
             ? node.labelPlacement === 'above'
             : node.y < layout.height / 2;
           const showRegularWork = isSelected || isHovered;
+          const showTapCue = isSelected && !dossierOpen;
           const regularLabelY = placeAbove
-            ? -(r + (showRegularWork ? 56 : 38))
+            ? -(r + (showTapCue ? 68 : showRegularWork ? 56 : 38))
             : r + 26;
           const firstWork = node.theorist.majorWorks[0]?.title ?? '';
           const shortWork = firstWork.length > 34 ? `${firstWork.slice(0, 32)}…` : firstWork;
@@ -1457,7 +1463,11 @@ export function LivingTheoryCanvas({
               data-theorist-id={node.id}
               role="button"
               tabIndex={0}
-              aria-label={`${node.theorist.name}, ${node.theorist.lifespan}, ${node.theorist.movement} — open scholarly monograph`}
+              aria-label={
+                isSelected && !dossierOpen
+                  ? `${node.theorist.name}, ${node.theorist.lifespan} — illuminated; select again to open monograph`
+                  : `${node.theorist.name}, ${node.theorist.lifespan}, ${node.theorist.movement} — select to illuminate lineage`
+              }
               aria-pressed={isSelected}
               onClick={(e) => {
                 e.stopPropagation();
@@ -1492,17 +1502,7 @@ export function LivingTheoryCanvas({
                 <g
                   transform={`translate(${toRight ? r + 20 : -(r + 20)}, 0)`}
                   textAnchor={toRight ? 'start' : 'end'}
-                  opacity={
-                    !isMatch
-                      ? 0.25
-                      : isSelected || isHovered
-                        ? 1
-                        : inChain
-                          ? 0.96
-                          : themeMode === 'light'
-                            ? 0.85
-                            : 0.78
-                  }
+                  opacity={labelOpacity}
                   style={{ paintOrder: 'stroke' }}
                 >
                   <text
@@ -1527,7 +1527,7 @@ export function LivingTheoryCanvas({
                   </text>
                   <text
                     y={14}
-                    fill={palette.textMuted}
+                    fill={lifespanColor}
                     stroke={palette.textHaloStroke}
                     strokeWidth={4}
                     strokeLinejoin="round"
@@ -1550,22 +1550,27 @@ export function LivingTheoryCanvas({
                       {shortWork}
                     </text>
                   )}
+                  {showTapCue && (
+                    <text
+                      y={48}
+                      fill={palette.textPrimary}
+                      fillOpacity={0.86}
+                      stroke={palette.textHaloStroke}
+                      strokeWidth={4}
+                      strokeLinejoin="round"
+                      fontSize={isPhoneMode ? 10 : 9.5}
+                      letterSpacing="1.35"
+                      fontFamily="IBM Plex Mono, monospace"
+                    >
+                      {isPhoneMode ? 'TAP AGAIN · OPEN →' : 'CLICK AGAIN · OPEN →'}
+                    </text>
+                  )}
                 </g>
               ) : (
                 <g
                   transform={`translate(0, ${regularLabelY})`}
                   textAnchor="middle"
-                  opacity={
-                    !isMatch
-                      ? 0.25
-                      : isSelected || isHovered
-                        ? 1
-                        : inChain
-                          ? 0.96
-                          : themeMode === 'light'
-                            ? 0.88
-                            : 0.82
-                  }
+                  opacity={labelOpacity}
                   style={{ paintOrder: 'stroke' }}
                 >
                   <text
@@ -1582,7 +1587,7 @@ export function LivingTheoryCanvas({
                   </text>
                   <text
                     y={16.5}
-                    fill={palette.textMuted}
+                    fill={lifespanColor}
                     stroke={palette.textHaloStroke}
                     strokeWidth={4}
                     strokeLinejoin="round"
@@ -1603,6 +1608,21 @@ export function LivingTheoryCanvas({
                       fontFamily="Cormorant Garamond, Georgia, serif"
                     >
                       {shortWork}
+                    </text>
+                  )}
+                  {showTapCue && (
+                    <text
+                      y={49}
+                      fill={palette.textPrimary}
+                      fillOpacity={0.84}
+                      stroke={palette.textHaloStroke}
+                      strokeWidth={4}
+                      strokeLinejoin="round"
+                      fontSize={9}
+                      letterSpacing="1.35"
+                      fontFamily="IBM Plex Mono, monospace"
+                    >
+                      CLICK AGAIN · OPEN →
                     </text>
                   )}
                 </g>

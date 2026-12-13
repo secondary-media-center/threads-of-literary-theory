@@ -1,6 +1,7 @@
-import { ArrowUpRight, Compass, Layers, Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowUpRight, BookMarked, BookOpen, Compass, Layers, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { ERAS, THEORISTS, THREADS } from '../data/literaryTheoryData';
+import { getScholarlyMonograph } from '../data/monographs';
 import {
   EMBEDDED_TRADITIONS,
   MIMESIS_VS_REALITY,
@@ -8,12 +9,13 @@ import {
   REALITY_INQUIRY_MODES,
   REALITY_STAGES,
 } from '../data/strandsAndRealityData';
-import type { EraId, ThemeMode, ThreadId, ThreadIllumination } from '../types/theory';
+import type { EraId, Theorist, ThemeMode, ThreadId, ThreadIllumination } from '../types/theory';
 import { getThemePalette } from '../utils/themePalette';
+import { getTheoristAtlasContext } from '../utils/theoristContext';
 import { extractCanonicalWorks, sortTheoristsChronologically } from '../utils/theoryGraph';
 import { getActiveThreadId } from '../utils/threadState';
 import type { ChamberTab } from './TheoristDossier';
-import type { MenuPanel } from './TopBar';
+import type { GuideTab, MenuPanel } from './TopBar';
 
 type WorksFilterMode =
   | 'all'
@@ -25,9 +27,12 @@ type WorksFilterMode =
 
 interface OverlayMenusProps {
   activeMenu: MenuPanel;
+  selectedTheorist: Theorist;
   themeMode: ThemeMode;
   threadIllumination: ThreadIllumination;
   initialWorksQuery?: string;
+  onSelectGuideTab: (tab: GuideTab) => void;
+  onFocusTheorist?: (id: string) => void;
   onClose: () => void;
   onToggleAllThreads: () => void;
   onToggleThread: (threadId: ThreadId) => void;
@@ -35,11 +40,21 @@ interface OverlayMenusProps {
   onJumpToTheorist: (id: string, openDossier?: boolean, initialTab?: ChamberTab) => void;
 }
 
+const GUIDE_TABS: Array<{ id: GuideTab; label: string }> = [
+  { id: 'reality', label: 'Nucleus' },
+  { id: 'threads', label: 'Strands' },
+  { id: 'schools', label: 'Schools' },
+  { id: 'works', label: 'Works' },
+];
+
 export function OverlayMenus({
   activeMenu,
+  selectedTheorist,
   themeMode,
   threadIllumination,
   initialWorksQuery = '',
+  onSelectGuideTab,
+  onFocusTheorist,
   onClose,
   onToggleAllThreads,
   onToggleThread,
@@ -48,28 +63,65 @@ export function OverlayMenus({
 }: OverlayMenusProps) {
   const [worksQuery, setWorksQuery] = useState(initialWorksQuery);
   const [worksFormat, setWorksFormat] = useState<WorksFilterMode>('all');
+  const [onlySelectedWorks, setOnlySelectedWorks] = useState<boolean>(false);
   const [schoolsTab, setSchoolsTab] = useState<'traditions' | 'epochs'>('traditions');
   const [expandedDomain, setExpandedDomain] = useState<string>('ontology');
   const [expandedStage, setExpandedStage] = useState<number>(1);
   const palette = getThemePalette(themeMode);
 
+  const selectedMonograph = useMemo(
+    () => getScholarlyMonograph(selectedTheorist.id),
+    [selectedTheorist.id]
+  );
+
+  const atlasContext = useMemo(
+    () =>
+      getTheoristAtlasContext(
+        selectedTheorist,
+        selectedMonograph,
+        THEORISTS,
+        ERAS,
+        THREADS,
+        NUCLEUS_DOMAINS,
+        REALITY_STAGES,
+        EMBEDDED_TRADITIONS
+      ),
+    [selectedTheorist, selectedMonograph]
+  );
+
   useEffect(() => {
     if (activeMenu === 'works' && initialWorksQuery) {
       setWorksQuery(initialWorksQuery);
+      setOnlySelectedWorks(false);
     }
   }, [activeMenu, initialWorksQuery]);
+
+  // Dynamically align open Nucleus domain & stage with the currently chosen theorist
+  useEffect(() => {
+    if (atlasContext.matchingDomains[0]) {
+      setExpandedDomain(atlasContext.matchingDomains[0].id);
+    }
+    if (atlasContext.matchingStages[0]) {
+      setExpandedStage(atlasContext.matchingStages[0].step);
+    }
+  }, [atlasContext.theorist.id, atlasContext.matchingDomains, atlasContext.matchingStages]);
 
   if (activeMenu === 'none') return null;
 
   const activeThreadId = getActiveThreadId(threadIllumination);
   const allLit = threadIllumination.kind === 'all';
+  const theoristPrimaryColor = palette.threadColors[selectedTheorist.threads[0]];
 
   const allWorks = extractCanonicalWorks(THEORISTS, ERAS);
-  const works = extractCanonicalWorks(THEORISTS, ERAS, {
+  const rawWorks = extractCanonicalWorks(THEORISTS, ERAS, {
     threadId: activeThreadId,
     query: worksQuery,
     format: worksFormat,
   });
+  const works = onlySelectedWorks
+    ? rawWorks.filter((w) => w.theoristId === selectedTheorist.id)
+    : rawWorks;
+
   const sortedTheorists = sortTheoristsChronologically(THEORISTS);
   const theoristById = new Map(THEORISTS.map((t) => [t.id, t]));
   const threadById = new Map(THREADS.map((t) => [t.id, t]));
@@ -84,7 +136,7 @@ export function OverlayMenus({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${activeMenu} overlay menu`}
+      aria-label={`Atlas & Guide — ${activeMenu}`}
       data-testid={`menu-overlay-${activeMenu}`}
       className="absolute inset-0 z-30 flex justify-end"
       style={{ backgroundColor: palette.backdropScrim }}
@@ -93,60 +145,245 @@ export function OverlayMenus({
       }}
     >
       <div
-        className="w-full max-w-3xl h-full overflow-y-auto archival-scroll border-l p-6 sm:p-8"
+        className="w-full max-w-3xl h-full overflow-y-auto archival-scroll border-l p-5 sm:p-8"
         style={{
           backgroundColor: palette.surfaceBg,
           borderColor: palette.border,
           color: palette.textPrimary,
         }}
       >
-        {/* Overlay Header */}
-        <div
-          className="flex items-start justify-between gap-4 pb-5 border-b"
-          style={{ borderColor: palette.border }}
-        >
-          <div>
-            <p
-              className="font-mono text-[11px] uppercase tracking-widest"
-              style={{ color: palette.textMuted }}
+        {/* Unified Guide Header + 4-Lens Tab Bar + Dynamic Thinker Switcher */}
+        <div className="space-y-4 pb-5 border-b" style={{ borderColor: palette.border }}>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p
+                className="font-mono text-[10.5px] uppercase tracking-widest truncate"
+                style={{ color: theoristPrimaryColor }}
+              >
+                Observatory Atlas &amp; Guide · Connected to {selectedTheorist.name}
+              </p>
+              <h2
+                className="mt-1 font-serif text-2xl sm:text-3xl font-semibold leading-tight"
+                style={{ color: palette.textPrimary }}
+              >
+                {activeMenu === 'reality' && 'The Philosophical Nucleus'}
+                {activeMenu === 'threads' && 'Conceptual Strands & Connections'}
+                {activeMenu === 'schools' && 'Schools, Traditions & Epochs'}
+                {activeMenu === 'works' && 'Books & Major Works Chronology'}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close guide overlay"
+              className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center border transition-colors cursor-pointer shrink-0"
+              style={{
+                color: palette.textSecondary,
+                borderColor: palette.borderStrong,
+                backgroundColor: palette.surfaceElevatedBg,
+              }}
             >
-              {activeMenu === 'reality' && 'Central Core of the Observatory · 12 Radiating Strands'}
-              {activeMenu === 'threads' &&
-                `The Philosophical Nucleus & 12 Radiating Strands · ${THEORISTS.length} Thinkers`}
-              {activeMenu === 'schools' &&
-                `${EMBEDDED_TRADITIONS.length} Critical Traditions & 7 Historical Epochs`}
-              {activeMenu === 'works' &&
-                `Canonical Bibliography · ${allWorks.length} Landmark Titles`}
-            </p>
-            <h2
-              className="mt-1 font-serif text-3xl sm:text-4xl font-semibold"
-              style={{ color: palette.textPrimary }}
-            >
-              {activeMenu === 'reality' && 'The Philosophical Nucleus'}
-              {activeMenu === 'threads' && 'The Nucleus & Twelve Conceptual Strands'}
-              {activeMenu === 'schools' && 'Schools, Traditions & Epochs'}
-              {activeMenu === 'works' && 'Major Works Chronology'}
-            </h2>
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close menu overlay"
-            className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center border transition-colors cursor-pointer shrink-0"
+          {/* 4-Lens Switcher inside the single Atlas & Guide button */}
+          <div
+            role="tablist"
+            aria-label="Atlas and Guide sections"
+            className="grid grid-cols-4 border"
+            style={{ borderColor: palette.borderStrong, backgroundColor: palette.surfaceElevatedBg }}
+          >
+            {GUIDE_TABS.map((tab, idx) => {
+              const active = activeMenu === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-testid={`guide-tab-${tab.id}`}
+                  onClick={() => onSelectGuideTab(tab.id)}
+                  className={`py-2 px-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    idx > 0 ? 'border-l' : ''
+                  }`}
+                  style={{
+                    borderColor: palette.border,
+                    backgroundColor: active ? palette.primaryButtonBg : 'transparent',
+                    color: active ? palette.primaryButtonText : palette.textSecondary,
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Dynamic Thinker Focus Bar */}
+          <div
+            data-testid="guide-thinker-focus-bar"
+            className="p-3 border flex flex-wrap items-center justify-between gap-2.5"
             style={{
-              color: palette.textSecondary,
               borderColor: palette.border,
               backgroundColor: palette.surfaceElevatedBg,
             }}
           >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <span
+                className="font-mono text-[10px] uppercase tracking-wider shrink-0"
+                style={{ color: palette.textMuted }}
+              >
+                Thinker in Focus:
+              </span>
+              {onFocusTheorist ? (
+                <>
+                  <label htmlFor="guide-thinker-select" className="sr-only">
+                    Choose which thinker the guide relates to
+                  </label>
+                  <select
+                    id="guide-thinker-select"
+                    data-testid="guide-thinker-select"
+                    value={selectedTheorist.id}
+                    onChange={(e) => onFocusTheorist(e.target.value)}
+                    className="min-w-0 max-w-xs flex-1 px-2.5 py-1.5 text-xs border focus:outline-none cursor-pointer"
+                    style={{
+                      backgroundColor: palette.surfaceBg,
+                      borderColor: theoristPrimaryColor,
+                      color: palette.textPrimary,
+                    }}
+                  >
+                    {sortedTheorists.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.lifespan})
+                      </option>
+                    ))}
+                  </select>
+                </>
+              ) : (
+                <span className="font-serif font-semibold text-sm">{selectedTheorist.name}</span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  onJumpToTheorist(selectedTheorist.id, true, 'overview');
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium border cursor-pointer whitespace-nowrap"
+                style={{
+                  borderColor: palette.borderStrong,
+                  backgroundColor: palette.surfaceBg,
+                  color: palette.textPrimary,
+                }}
+              >
+                <BookOpen className="w-3 h-3 shrink-0" style={{ color: theoristPrimaryColor }} aria-hidden="true" />
+                <span>Monograph</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onJumpToTheorist(selectedTheorist.id, true, 'biography');
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium border cursor-pointer whitespace-nowrap"
+                style={{
+                  borderColor: palette.borderStrong,
+                  backgroundColor: palette.surfaceBg,
+                  color: palette.textPrimary,
+                }}
+              >
+                <BookMarked className="w-3 h-3 shrink-0" style={{ color: theoristPrimaryColor }} aria-hidden="true" />
+                <span>Books ({atlasContext.readingGuide.length})</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* THE PHILOSOPHICAL NUCLEUS OVERLAY */}
         {activeMenu === 'reality' && (
           <div className="mt-6 space-y-8" data-testid="reality-atlas-content">
+            {/* Dynamic Spotlight: Selected Thinker & The Philosophical Nucleus */}
+            <section
+              aria-labelledby="guide-theorist-nucleus-heading"
+              data-testid="guide-theorist-nucleus"
+              className="border p-5 space-y-3.5"
+              style={{
+                borderColor: theoristPrimaryColor,
+                backgroundColor: palette.surfaceElevatedBg,
+              }}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p
+                  className="font-mono text-[10px] uppercase tracking-widest"
+                  style={{ color: theoristPrimaryColor }}
+                >
+                  How {selectedTheorist.name} Enters the Philosophical Nucleus
+                </p>
+                <span className="font-mono text-[10px]" style={{ color: palette.textMuted }}>
+                  {selectedTheorist.movement}
+                </span>
+              </div>
+
+              <h3
+                id="guide-theorist-nucleus-heading"
+                className="font-serif italic text-xl leading-snug"
+                style={{ color: palette.textPrimary }}
+              >
+                “{selectedTheorist.coreQuestion}”
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="p-3 border" style={{ borderColor: palette.border, backgroundColor: palette.surfaceBg }}>
+                  <p className="font-mono text-[10px] uppercase tracking-wider mb-1" style={{ color: realityColor }}>
+                    Ontology &amp; Reality
+                  </p>
+                  <p className="text-xs leading-relaxed" style={{ color: palette.textSecondary }}>
+                    {atlasContext.ontologyStance}
+                  </p>
+                </div>
+                <div className="p-3 border" style={{ borderColor: palette.border, backgroundColor: palette.surfaceBg }}>
+                  <p className="font-mono text-[10px] uppercase tracking-wider mb-1" style={{ color: theoristPrimaryColor }}>
+                    Epistemology &amp; Truth
+                  </p>
+                  <p className="text-xs leading-relaxed" style={{ color: palette.textSecondary }}>
+                    {atlasContext.epistemologyStance}
+                  </p>
+                </div>
+              </div>
+
+              {(atlasContext.matchingDomains.length > 0 || atlasContext.matchingStages.length > 0) && (
+                <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider mr-1" style={{ color: palette.textMuted }}>
+                    Featured in:
+                  </span>
+                  {atlasContext.matchingDomains.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setExpandedDomain(d.id)}
+                      className="px-2 py-0.5 border font-mono text-[10px] cursor-pointer"
+                      style={{ borderColor: realityColor, color: palette.textPrimary, backgroundColor: palette.surfaceBg }}
+                    >
+                      {d.name}
+                    </button>
+                  ))}
+                  {atlasContext.matchingStages.map((s) => (
+                    <button
+                      key={s.step}
+                      type="button"
+                      onClick={() => setExpandedStage(s.step)}
+                      className="px-2 py-0.5 border font-mono text-[10px] cursor-pointer"
+                      style={{ borderColor: palette.borderStrong, color: palette.textSecondary, backgroundColor: palette.surfaceBg }}
+                    >
+                      0{s.step}. {s.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
             {/* Guiding Question + Open-Question Framing + Canvas Action */}
             <div
               className="border p-5 space-y-3"
@@ -542,6 +779,103 @@ export function OverlayMenus({
         {/* PHILOSOPHICAL NUCLEUS & 12 RADIATING STRANDS OVERLAY */}
         {activeMenu === 'threads' && (
           <div className="mt-6 space-y-6">
+            {/* Dynamic Thinker Strands Spotlight */}
+            <section
+              aria-labelledby="guide-theorist-strands-heading"
+              data-testid="guide-theorist-strands"
+              className="border p-4 sm:p-5 space-y-4"
+              style={{
+                borderColor: theoristPrimaryColor,
+                backgroundColor: palette.surfaceElevatedBg,
+              }}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2.5 border-b" style={{ borderColor: palette.border }}>
+                <h3
+                  id="guide-theorist-strands-heading"
+                  className="font-mono text-[10.5px] uppercase tracking-widest"
+                  style={{ color: theoristPrimaryColor }}
+                >
+                  {selectedTheorist.name}’s Active Strands ({atlasContext.activeStrands.length})
+                </h3>
+                <span className="font-mono text-[10px]" style={{ color: palette.textMuted }}>
+                  Click a strand to illuminate on canvas, or switch to a peer
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {atlasContext.activeStrands.map(({ thread, peers }) => {
+                  const color = palette.threadColors[thread.id];
+                  const isActive = activeThreadId === thread.id;
+                  return (
+                    <div
+                      key={thread.id}
+                      className="p-3.5 border space-y-2.5"
+                      style={{ borderColor: isActive ? color : palette.border, backgroundColor: palette.surfaceBg }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="inline-flex items-center gap-2 min-w-0">
+                          <span aria-hidden="true" className="w-4 h-[2px] shrink-0" style={{ backgroundColor: color }} />
+                          <span className="font-serif text-lg font-semibold" style={{ color: palette.textPrimary }}>
+                            {thread.number === 0 ? thread.name : `${thread.number}. ${thread.name}`}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onToggleThread(thread.id);
+                            onClose();
+                          }}
+                          className="px-2.5 py-1 text-[10.5px] font-mono uppercase tracking-wider border cursor-pointer whitespace-nowrap"
+                          style={{
+                            borderColor: color,
+                            backgroundColor: isActive ? color : 'transparent',
+                            color: isActive ? (themeMode === 'light' ? '#fff' : '#0b0a09') : color,
+                          }}
+                        >
+                          {isActive ? 'Lit · Turn Off' : 'Illuminate on Canvas'}
+                        </button>
+                      </div>
+
+                      <p className="text-xs leading-relaxed" style={{ color: palette.textSecondary }}>
+                        {thread.guidingQuestion}
+                      </p>
+
+                      {peers.length > 0 && (
+                        <div className="pt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                          <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: palette.textMuted }}>
+                            Peers ({peers.length}):
+                          </span>
+                          {peers.slice(0, 7).map((peer) => (
+                            <button
+                              key={peer.id}
+                              type="button"
+                              onClick={() => {
+                                if (onFocusTheorist) {
+                                  onFocusTheorist(peer.id);
+                                } else {
+                                  onJumpToTheorist(peer.id, true);
+                                  onClose();
+                                }
+                              }}
+                              className="font-medium hover:underline underline-offset-4 cursor-pointer"
+                              style={{ color: palette.textPrimary }}
+                            >
+                              {peer.name}
+                            </button>
+                          ))}
+                          {peers.length > 7 && (
+                            <span className="font-mono text-[10px]" style={{ color: palette.textMuted }}>
+                              +{peers.length - 7} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
             <div
               className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b"
               style={{ borderColor: palette.border }}
@@ -704,6 +1038,106 @@ export function OverlayMenus({
         {/* SCHOOLS: 13 EMBEDDED TRADITIONS + 7 HISTORICAL EPOCHS */}
         {activeMenu === 'schools' && (
           <div className="mt-5 space-y-5">
+            {/* Dynamic Thinker School, Tradition & Epoch Card */}
+            <section
+              aria-labelledby="guide-theorist-schools-heading"
+              data-testid="guide-theorist-schools"
+              className="border p-4 sm:p-5 space-y-3.5"
+              style={{
+                borderColor: theoristPrimaryColor,
+                backgroundColor: palette.surfaceElevatedBg,
+              }}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p
+                  id="guide-theorist-schools-heading"
+                  className="font-mono text-[10.5px] uppercase tracking-widest"
+                  style={{ color: theoristPrimaryColor }}
+                >
+                  {selectedTheorist.name}’s School, Tradition &amp; Epoch
+                </p>
+                {atlasContext.era && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onJumpToEra(atlasContext.era!.id);
+                      onClose();
+                    }}
+                    className="font-mono text-[10.5px] hover:underline underline-offset-4 cursor-pointer"
+                    style={{ color: palette.accent }}
+                  >
+                    Focus {atlasContext.era.shortName} on Canvas
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <h3 className="font-serif text-xl font-semibold" style={{ color: palette.textPrimary }}>
+                  {selectedTheorist.movement}
+                </h3>
+                {atlasContext.era && (
+                  <p className="text-xs font-mono mt-0.5" style={{ color: palette.textMuted }}>
+                    {atlasContext.era.index}. {atlasContext.era.name} ({atlasContext.era.span})
+                  </p>
+                )}
+              </div>
+
+              <p className="text-xs sm:text-sm leading-relaxed" style={{ color: palette.textSecondary }}>
+                {selectedTheorist.philosophicalFoundation}
+              </p>
+
+              {atlasContext.matchingTraditions.length > 0 && (
+                <div className="pt-2 border-t space-y-1.5" style={{ borderColor: palette.border }}>
+                  <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: palette.textMuted }}>
+                    Aligned Critical Traditions
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {atlasContext.matchingTraditions.map(({ tradition, isDirectLink }) => (
+                      <span
+                        key={tradition.id}
+                        className="px-2 py-0.5 text-[11px] border"
+                        style={{
+                          borderColor: isDirectLink
+                            ? palette.threadColors[tradition.suggestedStrand]
+                            : palette.border,
+                          backgroundColor: palette.surfaceBg,
+                          color: isDirectLink ? palette.textPrimary : palette.textSecondary,
+                        }}
+                      >
+                        {tradition.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {atlasContext.eraPeers.length > 0 && (
+                <div className="pt-2 border-t flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs" style={{ borderColor: palette.border }}>
+                  <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: palette.textMuted }}>
+                    Contemporaries ({atlasContext.eraPeers.length}):
+                  </span>
+                  {atlasContext.eraPeers.slice(0, 8).map((peer) => (
+                    <button
+                      key={peer.id}
+                      type="button"
+                      onClick={() => {
+                        if (onFocusTheorist) {
+                          onFocusTheorist(peer.id);
+                        } else {
+                          onJumpToTheorist(peer.id, true);
+                          onClose();
+                        }
+                      }}
+                      className="font-medium hover:underline underline-offset-4 cursor-pointer"
+                      style={{ color: palette.textPrimary }}
+                    >
+                      {peer.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
             {/* Clean 2-tab switch */}
             <div
               role="tablist"
@@ -925,6 +1359,65 @@ export function OverlayMenus({
         {/* WORKS OVERLAY */}
         {activeMenu === 'works' && (
           <div className="mt-5 space-y-4">
+            {/* Quick Spotlight of Selected Thinker's Essential Readings when viewing All */}
+            {!onlySelectedWorks && !worksQuery.trim() && (
+              <section
+                aria-labelledby="guide-theorist-works-spotlight"
+                data-testid="guide-theorist-works-spotlight"
+                className="border p-4 space-y-2.5"
+                style={{
+                  borderColor: theoristPrimaryColor,
+                  backgroundColor: palette.surfaceElevatedBg,
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p
+                    id="guide-theorist-works-spotlight"
+                    className="font-mono text-[10.5px] uppercase tracking-widest"
+                    style={{ color: theoristPrimaryColor }}
+                  >
+                    Essential Readings by {selectedTheorist.name} ({atlasContext.readingGuide.length})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setOnlySelectedWorks(true)}
+                    className="font-mono text-[10px] uppercase tracking-wider underline underline-offset-4 cursor-pointer"
+                    style={{ color: palette.accent }}
+                  >
+                    Filter list to {selectedTheorist.name} →
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {atlasContext.readingGuide.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        onJumpToTheorist(selectedTheorist.id, true, 'biography');
+                        onClose();
+                      }}
+                      className="text-left px-2.5 py-1.5 border text-xs cursor-pointer transition-colors"
+                      style={{
+                        borderColor: item.isStarter ? theoristPrimaryColor : palette.border,
+                        backgroundColor: palette.surfaceBg,
+                        color: palette.textPrimary,
+                      }}
+                    >
+                      {item.isStarter && (
+                        <span className="font-mono text-[9.5px] uppercase mr-1.5" style={{ color: theoristPrimaryColor }}>
+                          Start:
+                        </span>
+                      )}
+                      <em className="font-serif">{item.title}</em>{' '}
+                      <span className="font-mono text-[10px]" style={{ color: palette.textMuted }}>
+                        ({item.year})
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
             <div className="space-y-2.5">
               <div className="relative">
                 <label htmlFor="works-overlay-search" className="sr-only">
@@ -941,7 +1434,7 @@ export function OverlayMenus({
                   type="search"
                   value={worksQuery}
                   onChange={(e) => setWorksQuery(e.target.value)}
-                  placeholder="Search by book title, essay, topic, author (e.g. Toni Morrison), or year..."
+                  placeholder={`Search across ${allWorks.length} books, essays, topics, authors, or years...`}
                   className="w-full pl-9 pr-4 py-2 min-h-[40px] text-sm border focus:outline-none"
                   style={{
                     backgroundColor: palette.surfaceElevatedBg,
@@ -951,13 +1444,31 @@ export function OverlayMenus({
                 />
               </div>
 
-              {/* Format & Start-Here Student Filters */}
+              {/* Format & Selected-Thinker Student Filters */}
               <div
                 role="group"
                 aria-label="Filter canonical works by reading type"
                 className="flex flex-wrap items-center justify-between gap-2"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setOnlySelectedWorks((v) => !v)}
+                    data-testid="works-filter-selected"
+                    aria-pressed={onlySelectedWorks}
+                    className="px-2.5 py-1 text-[10.5px] font-mono uppercase tracking-wider border cursor-pointer transition-colors whitespace-nowrap"
+                    style={{
+                      borderColor: onlySelectedWorks ? theoristPrimaryColor : palette.borderStrong,
+                      backgroundColor: onlySelectedWorks ? theoristPrimaryColor : 'transparent',
+                      color: onlySelectedWorks
+                        ? themeMode === 'light'
+                          ? '#ffffff'
+                          : '#0b0a09'
+                        : palette.textPrimary,
+                    }}
+                  >
+                    Only {selectedTheorist.name} ({atlasContext.readingGuide.length})
+                  </button>
                   {(
                     [
                       { id: 'all', label: 'All Writings' },

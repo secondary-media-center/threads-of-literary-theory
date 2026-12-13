@@ -1,26 +1,21 @@
-import { Check, ChevronDown, Monitor, Moon, Palette, Smartphone, Sun } from 'lucide-react';
+import { Check, ChevronDown, Compass, Monitor, Moon, Palette, Smartphone, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { DisplayMode, ThemeMode } from '../types/theory';
 import { getNextThemeMode, getThemePalette } from '../utils/themePalette';
 
 export type MenuPanel = 'none' | 'reality' | 'threads' | 'schools' | 'works';
+export type GuideTab = Exclude<MenuPanel, 'none'>;
 
 interface TopBarProps {
   activeMenu: MenuPanel;
+  selectedTheoristName: string;
   onSelectMenu: (menu: MenuPanel) => void;
+  onToggleGuide: () => void;
   displayMode: DisplayMode;
   onSelectDisplayMode: (mode: DisplayMode) => void;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
 }
-
-const MENU_ITEMS: Array<{ id: MenuPanel; label: string }> = [
-  { id: 'none', label: 'Canvas' },
-  { id: 'reality', label: 'Nucleus' },
-  { id: 'threads', label: 'Strands' },
-  { id: 'schools', label: 'Schools' },
-  { id: 'works', label: 'Works' },
-];
 
 function SeroIcon() {
   return (
@@ -78,7 +73,9 @@ const DISPLAY_MODE_OPTIONS: Array<{
 
 export function TopBar({
   activeMenu,
+  selectedTheoristName,
   onSelectMenu,
+  onToggleGuide,
   displayMode,
   onSelectDisplayMode,
   themeMode,
@@ -130,29 +127,48 @@ export function TopBar({
           Threads of Literary Theory and Philosophy
         </button>
 
-        {/* Zone 2: 4 concise single-line menu links */}
+        {/* Zone 2: Consolidated Canvas + Dynamic Thinker Atlas & Guide */}
         <nav
           aria-label="Exhibition menus"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium shrink-0"
         >
-          {MENU_ITEMS.map((item) => {
-            const active = activeMenu === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectMenu(active && item.id !== 'none' ? 'none' : item.id)}
-                aria-current={active ? 'page' : undefined}
-                className="py-1 transition-colors whitespace-nowrap shrink-0 border-b cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
-                style={{
-                  color: active ? palette.textPrimary : palette.textMuted,
-                  borderBottomColor: active ? palette.textPrimary : 'transparent',
-                }}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => onSelectMenu('none')}
+            aria-current={activeMenu === 'none' ? 'page' : undefined}
+            className="py-1 transition-colors whitespace-nowrap shrink-0 border-b cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
+            style={{
+              color: activeMenu === 'none' ? palette.textPrimary : palette.textMuted,
+              borderBottomColor: activeMenu === 'none' ? palette.textPrimary : 'transparent',
+            }}
+          >
+            Canvas
+          </button>
+
+          <button
+            type="button"
+            data-testid="guide-menu-toggle"
+            onClick={onToggleGuide}
+            aria-expanded={activeMenu !== 'none'}
+            title="Open Nucleus, Strands, Schools & Works for the selected thinker"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor:
+                activeMenu !== 'none' ? palette.surfaceElevatedBg : 'transparent',
+              borderColor: activeMenu !== 'none' ? palette.accent : palette.borderStrong,
+              color: activeMenu !== 'none' ? palette.textPrimary : palette.textSecondary,
+            }}
+          >
+            <Compass
+              className="w-3.5 h-3.5 shrink-0"
+              style={{ color: activeMenu !== 'none' ? palette.accent : palette.textMuted }}
+              aria-hidden="true"
+            />
+            <span>Atlas &amp; Guide</span>
+            <span className="hidden lg:inline font-serif italic" style={{ color: palette.accent }}>
+              · {selectedTheoristName}
+            </span>
+          </button>
         </nav>
 
         {/* Zone 3: Theme Switcher (Dark / Light / Colourful) + Display Mode Selector (Sero 9:16 / Regular / Phone) */}
@@ -260,30 +276,45 @@ export function TopBar({
       {/* Compact single-line mobile/portrait menu strip in document flow so it never covers panel controls */}
       <nav
         aria-label="Exhibition menus mobile"
-        className="md:hidden h-9 px-3 flex items-center justify-between gap-1 border-t"
+        className="md:hidden h-9 px-3 flex items-center justify-between gap-2 border-t"
         style={{
           backgroundColor: palette.headerBg,
           borderColor: palette.border,
         }}
       >
-        {MENU_ITEMS.map((item) => {
-          const active = activeMenu === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectMenu(active && item.id !== 'none' ? 'none' : item.id)}
-              aria-current={active ? 'page' : undefined}
-              className="px-2 py-1 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer"
-              style={{
-                color: active ? palette.textPrimary : palette.textMuted,
-                borderBottomColor: active ? palette.textPrimary : 'transparent',
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          onClick={() => onSelectMenu('none')}
+          aria-current={activeMenu === 'none' ? 'page' : undefined}
+          className="px-2 py-1 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer"
+          style={{
+            color: activeMenu === 'none' ? palette.textPrimary : palette.textMuted,
+            borderBottomColor: activeMenu === 'none' ? palette.textPrimary : 'transparent',
+          }}
+        >
+          Canvas
+        </button>
+
+        <button
+          type="button"
+          data-testid="guide-menu-toggle-mobile"
+          onClick={onToggleGuide}
+          aria-expanded={activeMenu !== 'none'}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border whitespace-nowrap truncate max-w-[70%] transition-colors cursor-pointer"
+          style={{
+            backgroundColor:
+              activeMenu !== 'none' ? palette.surfaceElevatedBg : 'transparent',
+            borderColor: activeMenu !== 'none' ? palette.accent : palette.border,
+            color: activeMenu !== 'none' ? palette.textPrimary : palette.textSecondary,
+          }}
+        >
+          <Compass
+            className="w-3 h-3 shrink-0"
+            style={{ color: activeMenu !== 'none' ? palette.accent : palette.textMuted }}
+            aria-hidden="true"
+          />
+          <span className="truncate">Guide · {selectedTheoristName}</span>
+        </button>
       </nav>
     </header>
   );
