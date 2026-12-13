@@ -331,6 +331,9 @@ export interface CanonicalWorkEntry {
   eraId: EraId;
   eraName: string;
   threads: ThreadId[];
+  format?: 'Book' | 'Essay / Lecture' | 'Treatise / Dialogue' | 'Collection';
+  isStarter?: boolean;
+  genreAndContext?: string;
 }
 
 export interface ResolvedLineageEdge {

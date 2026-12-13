@@ -1,3 +1,4 @@
+import { MONOGRAPHS } from '../data/monographs';
 import type {
   CanonicalWorkEntry,
   EraDefinition,
@@ -6,6 +7,7 @@ import type {
   Theorist,
   ThreadId,
 } from '../types/theory';
+import { getTheoristReadingGuide } from './theoristWorks';
 
 export function sortTheoristsChronologically(theorists: Theorist[]): Theorist[] {
   return [...theorists].sort((a, b) => a.sortYear - b.sortYear || a.name.localeCompare(b.name));
@@ -29,6 +31,7 @@ export function filterTheorists(
       return false;
     }
     if (normalizedQuery) {
+      const monograph = MONOGRAPHS[t.id];
       const searchable = [
         t.name,
         t.movement,
@@ -39,6 +42,12 @@ export function filterTheorists(
         t.literaryTheory,
         ...t.concepts.map((c) => `${c.term} ${c.gloss}`),
         ...t.majorWorks.map((w) => `${w.title} ${w.year} ${w.significance}`),
+        ...(monograph
+          ? monograph.annotatedWorks.map(
+              (a) =>
+                `${a.title} ${a.year} ${a.genreAndContext} ${a.centralArgument} ${a.keyChaptersOrMoves}`
+            )
+          : []),
       ]
         .join(' ')
         .toLowerCase();
@@ -130,31 +139,68 @@ export function extractCanonicalWorks(
     threadId?: ThreadId | null;
     eraId?: EraId | null;
     query?: string;
+    format?: 'all' | 'starter' | 'Book' | 'Essay / Lecture' | 'Treatise / Dialogue' | 'Collection';
   }
 ): CanonicalWorkEntry[] {
   const eraNameMap = new Map(eras.map((e) => [e.id, e.name]));
   const q = (options?.query ?? '').trim().toLowerCase();
+  const formatFilter = options?.format ?? 'all';
 
   const works: CanonicalWorkEntry[] = [];
   for (const t of theorists) {
     if (options?.threadId && !t.threads.includes(options.threadId)) continue;
     if (options?.eraId && t.eraId !== options.eraId) continue;
 
-    for (const w of t.majorWorks) {
+    const monograph = MONOGRAPHS[t.id];
+    const guideItems = monograph
+      ? getTheoristReadingGuide(t, monograph)
+      : t.majorWorks.map((w, idx) => ({
+          id: `${t.id}-${idx}`,
+          title: w.title,
+          year: w.year,
+          sortYear: w.sortYear,
+          format: 'Book' as const,
+          isStarter: idx === 0,
+          summary: w.significance,
+          genreAndContext: undefined,
+          keyChaptersOrMoves: undefined,
+          lastingLegacy: undefined,
+          copyText: `${t.name} — ${w.title} (${w.year})`,
+        }));
+
+    for (const w of guideItems) {
+      if (formatFilter === 'starter' && !w.isStarter) continue;
+      if (formatFilter !== 'all' && formatFilter !== 'starter' && w.format !== formatFilter) {
+        continue;
+      }
       if (q) {
-        const hay = `${w.title} ${w.year} ${w.significance} ${t.name} ${t.movement}`.toLowerCase();
+        const hay = [
+          w.title,
+          w.year,
+          w.format,
+          w.summary,
+          w.genreAndContext ?? '',
+          w.keyChaptersOrMoves ?? '',
+          t.name,
+          t.movement,
+        ]
+          .join(' ')
+          .toLowerCase();
         if (!hay.includes(q)) continue;
       }
       works.push({
         workTitle: w.title,
         year: w.year,
         sortYear: w.sortYear,
-        significance: w.significance,
+        significance: w.summary,
         theoristId: t.id,
         theoristName: t.name,
         eraId: t.eraId,
         eraName: eraNameMap.get(t.eraId) ?? t.eraId,
         threads: t.threads,
+        format: w.format,
+        isStarter: w.isStarter,
+        genreAndContext: w.genreAndContext,
       });
     }
   }

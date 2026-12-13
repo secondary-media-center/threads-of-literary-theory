@@ -1,5 +1,5 @@
 import { ArrowUpRight, Compass, Layers, Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ERAS, THEORISTS, THREADS } from '../data/literaryTheoryData';
 import {
   EMBEDDED_TRADITIONS,
@@ -12,34 +12,52 @@ import type { EraId, ThemeMode, ThreadId, ThreadIllumination } from '../types/th
 import { getThemePalette } from '../utils/themePalette';
 import { extractCanonicalWorks, sortTheoristsChronologically } from '../utils/theoryGraph';
 import { getActiveThreadId } from '../utils/threadState';
+import type { ChamberTab } from './TheoristDossier';
 import type { MenuPanel } from './TopBar';
+
+type WorksFilterMode =
+  | 'all'
+  | 'starter'
+  | 'Book'
+  | 'Essay / Lecture'
+  | 'Treatise / Dialogue'
+  | 'Collection';
 
 interface OverlayMenusProps {
   activeMenu: MenuPanel;
   themeMode: ThemeMode;
   threadIllumination: ThreadIllumination;
+  initialWorksQuery?: string;
   onClose: () => void;
   onToggleAllThreads: () => void;
   onToggleThread: (threadId: ThreadId) => void;
   onJumpToEra: (eraId: EraId) => void;
-  onJumpToTheorist: (id: string, openDossier?: boolean) => void;
+  onJumpToTheorist: (id: string, openDossier?: boolean, initialTab?: ChamberTab) => void;
 }
 
 export function OverlayMenus({
   activeMenu,
   themeMode,
   threadIllumination,
+  initialWorksQuery = '',
   onClose,
   onToggleAllThreads,
   onToggleThread,
   onJumpToEra,
   onJumpToTheorist,
 }: OverlayMenusProps) {
-  const [worksQuery, setWorksQuery] = useState('');
+  const [worksQuery, setWorksQuery] = useState(initialWorksQuery);
+  const [worksFormat, setWorksFormat] = useState<WorksFilterMode>('all');
   const [schoolsTab, setSchoolsTab] = useState<'traditions' | 'epochs'>('traditions');
   const [expandedDomain, setExpandedDomain] = useState<string>('ontology');
   const [expandedStage, setExpandedStage] = useState<number>(1);
   const palette = getThemePalette(themeMode);
+
+  useEffect(() => {
+    if (activeMenu === 'works' && initialWorksQuery) {
+      setWorksQuery(initialWorksQuery);
+    }
+  }, [activeMenu, initialWorksQuery]);
 
   if (activeMenu === 'none') return null;
 
@@ -50,6 +68,7 @@ export function OverlayMenus({
   const works = extractCanonicalWorks(THEORISTS, ERAS, {
     threadId: activeThreadId,
     query: worksQuery,
+    format: worksFormat,
   });
   const sortedTheorists = sortTheoristsChronologically(THEORISTS);
   const theoristById = new Map(THEORISTS.map((t) => [t.id, t]));
@@ -906,67 +925,167 @@ export function OverlayMenus({
         {/* WORKS OVERLAY */}
         {activeMenu === 'works' && (
           <div className="mt-5 space-y-4">
-            <div className="relative">
-              <label htmlFor="works-overlay-search" className="sr-only">
-                Filter canonical works
-              </label>
-              <Search
-                className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                style={{ color: palette.textMuted }}
-                aria-hidden="true"
-              />
-              <input
-                id="works-overlay-search"
-                type="search"
-                value={worksQuery}
-                onChange={(e) => setWorksQuery(e.target.value)}
-                placeholder="Filter by book title, author (e.g. bell hooks, Baudrillard), or year..."
-                className="w-full pl-9 pr-4 py-2 min-h-[40px] text-sm border focus:outline-none"
-                style={{
-                  backgroundColor: palette.surfaceElevatedBg,
-                  borderColor: palette.borderStrong,
-                  color: palette.textPrimary,
-                }}
-              />
+            <div className="space-y-2.5">
+              <div className="relative">
+                <label htmlFor="works-overlay-search" className="sr-only">
+                  Filter canonical works
+                </label>
+                <Search
+                  className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  style={{ color: palette.textMuted }}
+                  aria-hidden="true"
+                />
+                <input
+                  id="works-overlay-search"
+                  data-testid="works-overlay-search"
+                  type="search"
+                  value={worksQuery}
+                  onChange={(e) => setWorksQuery(e.target.value)}
+                  placeholder="Search by book title, essay, topic, author (e.g. Toni Morrison), or year..."
+                  className="w-full pl-9 pr-4 py-2 min-h-[40px] text-sm border focus:outline-none"
+                  style={{
+                    backgroundColor: palette.surfaceElevatedBg,
+                    borderColor: palette.borderStrong,
+                    color: palette.textPrimary,
+                  }}
+                />
+              </div>
+
+              {/* Format & Start-Here Student Filters */}
+              <div
+                role="group"
+                aria-label="Filter canonical works by reading type"
+                className="flex flex-wrap items-center justify-between gap-2"
+              >
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'all', label: 'All Writings' },
+                      { id: 'starter', label: 'Start Here Picks' },
+                      { id: 'Book', label: 'Books' },
+                      { id: 'Essay / Lecture', label: 'Essays & Lectures' },
+                      { id: 'Treatise / Dialogue', label: 'Treatises & Dialogues' },
+                    ] as const
+                  ).map((opt) => {
+                    const active = worksFormat === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setWorksFormat(opt.id)}
+                        data-testid={`works-filter-${opt.id}`}
+                        className="px-2.5 py-1 text-[10.5px] font-mono uppercase tracking-wider border cursor-pointer transition-colors whitespace-nowrap"
+                        style={{
+                          borderColor: active ? palette.accent : palette.border,
+                          backgroundColor: active ? palette.surfaceElevatedBg : 'transparent',
+                          color: active ? palette.textPrimary : palette.textMuted,
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="font-mono text-[11px] tabular-nums" style={{ color: palette.textMuted }}>
+                  {works.length} matching
+                </span>
+              </div>
             </div>
 
-            <div className="divide-y border-t" style={{ borderColor: palette.border }}>
-              {works.map((entry) => (
+            {works.length === 0 ? (
+              <div
+                className="border p-5 text-sm flex flex-wrap items-center justify-between gap-3"
+                style={{
+                  borderColor: palette.border,
+                  backgroundColor: palette.surfaceElevatedBg,
+                  color: palette.textMuted,
+                }}
+              >
+                <span>No works match the current filter.</span>
                 <button
-                  key={`${entry.theoristId}-${entry.workTitle}-${entry.year}`}
                   type="button"
                   onClick={() => {
-                    onJumpToTheorist(entry.theoristId, true);
-                    onClose();
+                    setWorksQuery('');
+                    setWorksFormat('all');
                   }}
-                  className="w-full text-left py-3.5 px-2 -mx-2 transition-colors cursor-pointer group"
-                  style={{ borderColor: palette.border }}
+                  className="font-mono text-xs uppercase tracking-wider underline underline-offset-4 cursor-pointer"
+                  style={{ color: palette.accent }}
                 >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span
-                      className="font-serif italic text-lg group-hover:underline underline-offset-4"
-                      style={{ color: palette.textPrimary }}
-                    >
-                      {entry.workTitle}
-                    </span>
-                    <span
-                      className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums shrink-0"
-                      style={{ color: palette.textMuted }}
-                    >
-                      <span>{entry.year}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs" style={{ color: palette.textSecondary }}>
-                    {entry.theoristName}{' '}
-                    <span style={{ color: palette.textMuted }}>· {entry.eraName}</span>
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed" style={{ color: palette.textMuted }}>
-                    {entry.significance}
-                  </p>
+                  Reset filters
                 </button>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="divide-y border-t" style={{ borderColor: palette.border }}>
+                {works.map((entry) => {
+                  const isEssay = entry.format === 'Essay / Lecture';
+                  return (
+                    <button
+                      key={`${entry.theoristId}-${entry.workTitle}-${entry.year}`}
+                      type="button"
+                      onClick={() => {
+                        onJumpToTheorist(entry.theoristId, true, 'biography');
+                        onClose();
+                      }}
+                      className="w-full text-left py-3.5 px-2 -mx-2 transition-colors cursor-pointer group"
+                      style={{ borderColor: palette.border }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {entry.isStarter && (
+                            <span
+                              className="px-1.5 py-0.5 text-[9.5px] font-mono uppercase tracking-wider border"
+                              style={{
+                                borderColor: palette.accent,
+                                color: palette.accent,
+                              }}
+                            >
+                              Start Here
+                            </span>
+                          )}
+                          {entry.format && (
+                            <span
+                              className="px-1.5 py-0.5 text-[9.5px] font-mono uppercase tracking-wider border"
+                              style={{
+                                borderColor: palette.border,
+                                color: palette.textMuted,
+                              }}
+                            >
+                              {entry.format}
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums shrink-0"
+                          style={{ color: palette.textMuted }}
+                        >
+                          <span>{entry.year}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                      <span
+                        className={`font-serif text-lg group-hover:underline underline-offset-4 block ${
+                          isEssay ? '' : 'italic'
+                        }`}
+                        style={{ color: palette.textPrimary }}
+                      >
+                        {isEssay &&
+                        !entry.workTitle.startsWith('“') &&
+                        !entry.workTitle.startsWith('"')
+                          ? `“${entry.workTitle}”`
+                          : entry.workTitle}
+                      </span>
+                      <p className="mt-0.5 text-xs" style={{ color: palette.textSecondary }}>
+                        {entry.theoristName}{' '}
+                        <span style={{ color: palette.textMuted }}>· {entry.eraName}</span>
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed" style={{ color: palette.textMuted }}>
+                        {entry.significance}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>

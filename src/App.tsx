@@ -86,6 +86,7 @@ export default function App() {
   const [dossierWidthPct, setDossierWidthPct] = useState<number>(getInitialDossierWidthPct);
   const [isResizingPanel, setIsResizingPanel] = useState<boolean>(false);
   const [chamberTab, setChamberTab] = useState<ChamberTab>('overview');
+  const [worksSearchSeed, setWorksSearchSeed] = useState<string>('');
   const [isTouring, setIsTouring] = useState<boolean>(false);
   const [command, setCommand] = useState<CanvasCommand | null>(null);
   const nonceRef = useRef(0);
@@ -274,14 +275,20 @@ export default function App() {
     setThemeMode((prev) => getNextThemeMode(prev));
   }, []);
 
-  const handleSelectTheorist = useCallback((id: string, openDossier = false) => {
-    setIsTouring(false);
-    setSelectedId(id);
-    if (openDossier) {
-      setActiveMenu('none');
-      setDossierOpen(true);
-    }
-  }, []);
+  const handleSelectTheorist = useCallback(
+    (id: string, openDossier = false, targetTab?: ChamberTab) => {
+      setIsTouring(false);
+      setSelectedId(id);
+      if (openDossier) {
+        setActiveMenu('none');
+        if (targetTab) {
+          setChamberTab(targetTab);
+        }
+        setDossierOpen(true);
+      }
+    },
+    []
+  );
 
   const handleJumpToEra = useCallback(
     (eraId: EraId) => {
@@ -322,6 +329,9 @@ export default function App() {
       <TopBar
         activeMenu={activeMenu}
         onSelectMenu={(menu) => {
+          if (menu === 'works') {
+            setWorksSearchSeed('');
+          }
           setActiveMenu(menu);
         }}
         displayMode={displayMode}
@@ -364,6 +374,10 @@ export default function App() {
             onToggleStrandRibbons={() => setShowStrandRibbons((v) => !v)}
             onSearchChange={setSearchQuery}
             onJumpToTheorist={handleSelectTheorist}
+            onOpenWorksSearch={(initialQuery = '') => {
+              setWorksSearchSeed(initialQuery);
+              setActiveMenu('works');
+            }}
             onJumpToEra={handleJumpToEra}
             onStepTheorist={handleStepTheorist}
             onToggleTour={() => setIsTouring((t) => !t)}
@@ -489,6 +503,10 @@ export default function App() {
               onSelectThread={(threadId) => {
                 handleToggleThread(threadId);
               }}
+              onOpenWorksIndex={(initialQuery = '') => {
+                setWorksSearchSeed(initialQuery);
+                setActiveMenu('works');
+              }}
               onClose={() => setDossierOpen(false)}
             />
           </aside>
@@ -498,6 +516,7 @@ export default function App() {
           activeMenu={activeMenu}
           themeMode={themeMode}
           threadIllumination={threadIllumination}
+          initialWorksQuery={worksSearchSeed}
           onClose={() => setActiveMenu('none')}
           onToggleAllThreads={handleToggleAllThreads}
           onToggleThread={handleToggleThread}

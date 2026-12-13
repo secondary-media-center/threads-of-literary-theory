@@ -18,6 +18,7 @@ import {
   Maximize2,
   Quote,
   Scale,
+  Search,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +42,12 @@ import {
   getSuggestedInterlocutors,
   sortTheoristsChronologically,
 } from '../utils/theoryGraph';
+import {
+  filterTheoristWorks,
+  getTheoristReadingGuide,
+  parseStyledText,
+  type WorkFormatFilter,
+} from '../utils/theoristWorks';
 import { SigilSvg } from './SigilSvg';
 
 export type ChamberTab =
@@ -61,6 +68,7 @@ interface TheoristDossierProps {
   onSelectTheorist: (id: string) => void;
   onStepTheorist?: (delta: -1 | 1) => void;
   onSelectThread?: (threadId: ThreadId) => void;
+  onOpenWorksIndex?: (initialQuery?: string) => void;
   onClose?: () => void;
 }
 
@@ -94,6 +102,29 @@ function loadSavedTextScaleIdx(): number {
   return DEFAULT_TEXT_SCALE_IDX;
 }
 
+function FormattedProse({ text, strongColor }: { text: string; strongColor?: string }) {
+  const segments = parseStyledText(text);
+  return (
+    <>
+      {segments.map((seg, i) =>
+        seg.style === 'bold' ? (
+          <strong
+            key={i}
+            className="font-semibold"
+            style={strongColor ? { color: strongColor } : undefined}
+          >
+            {seg.text}
+          </strong>
+        ) : seg.style === 'italic' ? (
+          <em key={i}>{seg.text}</em>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </>
+  );
+}
+
 export function TheoristDossier({
   theorist,
   themeMode,
@@ -103,6 +134,7 @@ export function TheoristDossier({
   onSelectTheorist,
   onStepTheorist,
   onSelectThread,
+  onOpenWorksIndex,
   onClose,
 }: TheoristDossierProps) {
   const palette = getThemePalette(themeMode);
@@ -134,6 +166,11 @@ export function TheoristDossier({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const compareSectionRef = useRef<HTMLElement | null>(null);
 
+  const readingGuide = useMemo(
+    () => getTheoristReadingGuide(theorist, monograph),
+    [theorist, monograph]
+  );
+
   const [activeTab, setActiveTab] = useState<ChamberTab>(initialTab);
   const [showHistoricalCrucible, setShowHistoricalCrucible] = useState(true);
   const [activeCoreConcept, setActiveCoreConcept] = useState<string | null>(
@@ -144,6 +181,11 @@ export function TheoristDossier({
   );
   const [activeWorkTitle, setActiveWorkTitle] = useState<string | null>(
     monograph.annotatedWorks[0]?.title ?? null
+  );
+  const [worksFilterQuery, setWorksFilterQuery] = useState<string>('');
+  const [worksFormatFilter, setWorksFormatFilter] = useState<WorkFormatFilter>('all');
+  const [expandedBioWorkId, setExpandedBioWorkId] = useState<string | null>(
+    readingGuide.find((w) => w.isStarter)?.id ?? readingGuide[0]?.id ?? null
   );
   const [activePracticeStep, setActivePracticeStep] = useState<number>(0);
   const [activeMechanismIdx, setActiveMechanismIdx] = useState<number>(0);
@@ -201,6 +243,11 @@ export function TheoristDossier({
     setActiveCoreConcept(theorist.concepts[0]?.term ?? null);
     setActiveExtendedConcept(monograph.extendedConcepts[0]?.term ?? null);
     setActiveWorkTitle(monograph.annotatedWorks[0]?.title ?? null);
+    setWorksFilterQuery('');
+    setWorksFormatFilter('all');
+    setExpandedBioWorkId(
+      readingGuide.find((w) => w.isStarter)?.id ?? readingGuide[0]?.id ?? null
+    );
     setActivePracticeStep(0);
     setActiveMechanismIdx(0);
     setCopiedId(null);
@@ -210,7 +257,7 @@ export function TheoristDossier({
       sortedTheorists.find((t) => t.id !== theorist.id)?.id ??
       'plato';
     setCompareTargetId(nextSuggested);
-  }, [theorist.id, suggestedInterlocutors, sortedTheorists, theorist.concepts, monograph]);
+  }, [theorist.id, suggestedInterlocutors, sortedTheorists, theorist.concepts, monograph, readingGuide]);
 
   // Smoothly reset reading scroll position when switching theorist or tab
   useEffect(() => {
@@ -233,6 +280,22 @@ export function TheoristDossier({
     () => (comparison ? getScholarlyMonograph(comparison.second.id) : null),
     [comparison]
   );
+
+  const filteredReadingGuide = useMemo(
+    () =>
+      filterTheoristWorks(readingGuide, {
+        query: worksFilterQuery,
+        format: worksFormatFilter,
+      }),
+    [readingGuide, worksFilterQuery, worksFormatFilter]
+  );
+
+  const availableWorkFormats = useMemo(() => {
+    const seen = new Set(readingGuide.map((w) => w.format));
+    return (['Book', 'Essay / Lecture', 'Treatise / Dialogue', 'Collection'] as const).filter(
+      (fmt) => seen.has(fmt)
+    );
+  }, [readingGuide]);
 
   const totalSourcesCount = bibliography.primary.length + bibliography.secondary.length;
 
@@ -783,10 +846,356 @@ export function TheoristDossier({
                       className="text-[15px] leading-[1.82]"
                       style={{ color: idx === 0 ? palette.textPrimary : palette.textSecondary }}
                     >
-                      {paragraph}
+                      <FormattedProse text={paragraph} strongColor={palette.textPrimary} />
                     </p>
                   ))}
                 </div>
+              </section>
+
+              {/* Student Guide: Books & Key Writings Authored by This Thinker */}
+              <section
+                aria-labelledby="bio-works-heading"
+                data-testid="biography-works-guide"
+                className="border p-4 sm:p-5 space-y-4"
+                style={{
+                  borderColor: palette.borderStrong,
+                  backgroundColor: palette.surfaceBg,
+                }}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b" style={{ borderColor: palette.border }}>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <BookMarked
+                        className="w-3.5 h-3.5 shrink-0"
+                        style={{ color: primaryColor }}
+                        aria-hidden="true"
+                      />
+                      <h3
+                        id="bio-works-heading"
+                        className="text-[11px] font-mono uppercase tracking-widest"
+                        style={{ color: primaryColor }}
+                      >
+                        Books &amp; Key Writings by {theorist.name} ({readingGuide.length})
+                      </h3>
+                    </div>
+                    <p className="mt-1 text-xs" style={{ color: palette.textMuted }}>
+                      Essential texts written by {theorist.name}—start with the marked entry point or search titles and topics below.
+                    </p>
+                  </div>
+
+                  {onOpenWorksIndex && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenWorksIndex(theorist.name)}
+                      data-testid="bio-open-all-works-btn"
+                      className="px-2.5 py-1.5 min-h-[30px] border font-mono text-[10px] uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors"
+                      style={{
+                        borderColor: palette.border,
+                        backgroundColor: palette.surfaceElevatedBg,
+                        color: palette.textSecondary,
+                      }}
+                    >
+                      Search All 71 Thinkers’ Books
+                    </button>
+                  )}
+                </div>
+
+                {/* Quick Search & Format Filter for This Thinker's Books */}
+                <div className="space-y-2.5">
+                  <div className="relative">
+                    <label htmlFor="bio-works-search-input" className="sr-only">
+                      Search books and writings by {theorist.name}
+                    </label>
+                    <Search
+                      className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      style={{ color: palette.textMuted }}
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="bio-works-search-input"
+                      data-testid="biography-works-search"
+                      type="search"
+                      value={worksFilterQuery}
+                      onChange={(e) => setWorksFilterQuery(e.target.value)}
+                      placeholder={`Search ${theorist.name}’s books, essays, chapters, or years...`}
+                      className="w-full pl-9 pr-3 py-2 min-h-[36px] text-xs border focus:outline-none"
+                      style={{
+                        backgroundColor: palette.surfaceElevatedBg,
+                        borderColor: palette.border,
+                        color: palette.textPrimary,
+                      }}
+                    />
+                  </div>
+
+                  {availableWorkFormats.length > 1 && (
+                    <div
+                      role="group"
+                      aria-label="Filter writings by format"
+                      className="flex flex-wrap items-center gap-1.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setWorksFormatFilter('all')}
+                        className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider border cursor-pointer transition-colors"
+                        style={{
+                          borderColor:
+                            worksFormatFilter === 'all' ? primaryColor : palette.border,
+                          backgroundColor:
+                            worksFormatFilter === 'all'
+                              ? palette.surfaceElevatedBg
+                              : 'transparent',
+                          color:
+                            worksFormatFilter === 'all'
+                              ? palette.textPrimary
+                              : palette.textMuted,
+                        }}
+                      >
+                        All ({readingGuide.length})
+                      </button>
+                      {availableWorkFormats.map((fmt) => {
+                        const active = worksFormatFilter === fmt;
+                        const count = readingGuide.filter((w) => w.format === fmt).length;
+                        return (
+                          <button
+                            key={fmt}
+                            type="button"
+                            onClick={() => setWorksFormatFilter(fmt)}
+                            className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider border cursor-pointer transition-colors"
+                            style={{
+                              borderColor: active ? primaryColor : palette.border,
+                              backgroundColor: active
+                                ? palette.surfaceElevatedBg
+                                : 'transparent',
+                              color: active ? palette.textPrimary : palette.textMuted,
+                            }}
+                          >
+                            {fmt} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Writings List */}
+                {filteredReadingGuide.length === 0 ? (
+                  <div
+                    className="p-4 border text-xs flex flex-wrap items-center justify-between gap-2"
+                    style={{
+                      borderColor: palette.border,
+                      backgroundColor: palette.surfaceElevatedBg,
+                      color: palette.textMuted,
+                    }}
+                  >
+                    <span>
+                      No writings by {theorist.name} match “{worksFilterQuery}”.
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorksFilterQuery('');
+                          setWorksFormatFilter('all');
+                        }}
+                        className="font-mono uppercase tracking-wider underline underline-offset-4 cursor-pointer"
+                        style={{ color: primaryColor }}
+                      >
+                        Show all ({readingGuide.length})
+                      </button>
+                      {onOpenWorksIndex && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenWorksIndex(worksFilterQuery)}
+                          className="font-mono uppercase tracking-wider underline underline-offset-4 cursor-pointer"
+                          style={{ color: palette.textPrimary }}
+                        >
+                          Search all thinkers
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <ol className="space-y-3">
+                    {filteredReadingGuide.map((work) => {
+                      const isExpanded = expandedBioWorkId === work.id;
+                      const isCopied = copiedId === work.id;
+                      const isEssay = work.format === 'Essay / Lecture';
+                      const hasDetails = Boolean(work.keyChaptersOrMoves || work.lastingLegacy);
+                      return (
+                        <li
+                          key={work.id}
+                          data-testid="biography-work-card"
+                          className="border p-4 space-y-2.5 transition-colors"
+                          style={{
+                            borderColor: work.isStarter ? primaryColor : palette.border,
+                            backgroundColor: palette.surfaceElevatedBg,
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {work.isStarter && (
+                                <span
+                                  data-testid="work-starter-badge"
+                                  className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider border font-medium"
+                                  style={{
+                                    borderColor: primaryColor,
+                                    color: primaryColor,
+                                    backgroundColor: palette.surfaceBg,
+                                  }}
+                                >
+                                  Start Here
+                                </span>
+                              )}
+                              <span
+                                className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider border"
+                                style={{
+                                  borderColor: palette.border,
+                                  color: palette.textMuted,
+                                  backgroundColor: palette.surfaceBg,
+                                }}
+                              >
+                                {work.format}
+                              </span>
+                            </div>
+                            <span
+                              className="font-mono text-xs tabular-nums shrink-0"
+                              style={{ color: primaryColor }}
+                            >
+                              {work.year}
+                            </span>
+                          </div>
+
+                          <div>
+                            <h4
+                              className={`font-serif text-lg sm:text-xl font-semibold leading-snug ${
+                                isEssay ? '' : 'italic'
+                              }`}
+                              style={{ color: palette.textPrimary }}
+                            >
+                              {isEssay && !work.title.startsWith('“') && !work.title.startsWith('"')
+                                ? `“${work.title}”`
+                                : work.title}
+                            </h4>
+                            {work.genreAndContext && (
+                              <p className="mt-0.5 text-xs" style={{ color: palette.textMuted }}>
+                                {work.genreAndContext}
+                              </p>
+                            )}
+                          </div>
+
+                          <p
+                            className="text-sm leading-[1.72]"
+                            style={{ color: palette.textSecondary }}
+                          >
+                            <FormattedProse text={work.summary} strongColor={palette.textPrimary} />
+                          </p>
+
+                          {isExpanded && hasDetails && (
+                            <div
+                              className="pt-2.5 border-t space-y-2.5 text-xs leading-[1.7]"
+                              style={{ borderColor: palette.border }}
+                            >
+                              {work.keyChaptersOrMoves && (
+                                <div>
+                                  <span
+                                    className="font-mono text-[10px] uppercase tracking-wider block mb-0.5"
+                                    style={{ color: primaryColor }}
+                                  >
+                                    Key Chapters &amp; Arguments to Read
+                                  </span>
+                                  <p style={{ color: palette.textPrimary }}>
+                                    <FormattedProse
+                                      text={work.keyChaptersOrMoves}
+                                      strongColor={palette.textPrimary}
+                                    />
+                                  </p>
+                                </div>
+                              )}
+                              {work.lastingLegacy && (
+                                <div>
+                                  <span
+                                    className="font-mono text-[10px] uppercase tracking-wider block mb-0.5"
+                                    style={{ color: palette.textMuted }}
+                                  >
+                                    Why It Still Matters
+                                  </span>
+                                  <p style={{ color: palette.textSecondary }}>
+                                    <FormattedProse
+                                      text={work.lastingLegacy}
+                                      strongColor={palette.textPrimary}
+                                    />
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          <div
+                            className="pt-2 border-t flex flex-wrap items-center justify-between gap-2"
+                            style={{ borderColor: palette.border }}
+                          >
+                            <div className="flex flex-wrap items-center gap-3">
+                              {hasDetails && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedBioWorkId(isExpanded ? null : work.id)
+                                  }
+                                  aria-expanded={isExpanded}
+                                  className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider hover:underline underline-offset-4 cursor-pointer"
+                                  style={{ color: primaryColor }}
+                                >
+                                  <span>{isExpanded ? 'Hide Chapters' : 'Chapters & Legacy'}</span>
+                                  <ChevronDown
+                                    className={`w-3 h-3 transition-transform ${
+                                      isExpanded ? 'rotate-180' : ''
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('sources')}
+                                className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider hover:underline underline-offset-4 cursor-pointer"
+                                style={{ color: palette.textSecondary }}
+                              >
+                                <span>APA / MLA Edition</span>
+                                <ChevronRight className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText(work.id, work.copyText)}
+                              data-testid={`copy-bio-work-${work.id}`}
+                              aria-label={`Copy author and title for ${work.title}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[10.5px] font-mono border cursor-pointer transition-colors"
+                              style={{
+                                borderColor: isCopied ? primaryColor : palette.border,
+                                backgroundColor: palette.surfaceBg,
+                                color: isCopied ? primaryColor : palette.textSecondary,
+                              }}
+                            >
+                              {isCopied ? (
+                                <>
+                                  <Check className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                  <span>Copy Title</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
               </section>
 
               {/* Chronology of Key Life & Publishing Milestones */}
@@ -976,7 +1385,7 @@ export function TheoristDossier({
                       className="text-[15px] leading-[1.82]"
                       style={{ color: palette.textSecondary }}
                     >
-                      {para}
+                      <FormattedProse text={para} strongColor={palette.textPrimary} />
                     </p>
                   ))}
                 </div>

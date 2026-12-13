@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ERAS, THEORISTS, THREADS } from '../data/literaryTheoryData';
+import { MONOGRAPHS } from '../data/monographs';
 import type {
   DisplayMode,
   EraId,
@@ -29,6 +30,7 @@ import type {
 } from '../types/theory';
 import { getThemePalette } from '../utils/themePalette';
 import { sortTheoristsChronologically } from '../utils/theoryGraph';
+import { findMatchingWorksForQuery } from '../utils/theoristWorks';
 import { getActiveThreadId } from '../utils/threadState';
 import type { ChamberTab } from './TheoristDossier';
 
@@ -47,7 +49,8 @@ interface CanvasHudProps {
   onToggleThread: (threadId: ThreadId) => void;
   onToggleStrandRibbons: () => void;
   onSearchChange: (q: string) => void;
-  onJumpToTheorist: (id: string, openDossier?: boolean) => void;
+  onJumpToTheorist: (id: string, openDossier?: boolean, initialTab?: ChamberTab) => void;
+  onOpenWorksSearch?: (initialQuery?: string) => void;
   onJumpToEra: (eraId: EraId) => void;
   onStepTheorist: (delta: -1 | 1) => void;
   onToggleTour: () => void;
@@ -73,6 +76,7 @@ export function CanvasHud({
   onToggleStrandRibbons,
   onSearchChange,
   onJumpToTheorist,
+  onOpenWorksSearch,
   onJumpToEra,
   onStepTheorist,
   onToggleTour,
@@ -163,7 +167,7 @@ export function CanvasHud({
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="Plato, bell hooks, Baudrillard..."
+                  placeholder="Thinker, book title, or concept..."
                   className={`w-40 sm:w-56 px-2 py-1 text-xs bg-transparent focus:outline-none ${
                     isPhone ? 'min-h-[28px]' : 'min-h-[30px] sm:min-h-[36px]'
                   }`}
@@ -496,7 +500,7 @@ export function CanvasHud({
           {/* Live Search Jump Results Dropdown */}
           {searchOpen && searchQuery.trim().length > 0 && (
             <div
-              className="w-68 sm:w-80 max-h-60 overflow-y-auto archival-scroll border divide-y"
+              className="w-72 sm:w-96 max-h-72 overflow-y-auto archival-scroll border divide-y shadow-xl"
               style={{
                 backgroundColor: palette.surfaceBg,
                 borderColor: palette.borderStrong,
@@ -504,32 +508,80 @@ export function CanvasHud({
             >
               {matchingTheorists.length === 0 ? (
                 <p className="px-3.5 py-3 text-xs" style={{ color: palette.textMuted }}>
-                  No matching theorists or works.
+                  No matching theorists, books, or concepts.
                 </p>
               ) : (
-                matchingTheorists.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      onJumpToTheorist(t.id, true);
-                      setSearchOpen(false);
-                    }}
-                    className="w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer flex items-baseline justify-between gap-2"
-                    style={{
-                      borderColor: palette.border,
-                      color: palette.textPrimary,
-                    }}
-                  >
-                    <span className="font-serif text-base">{t.name}</span>
-                    <span
-                      className="font-mono text-[10px] tabular-nums whitespace-nowrap"
-                      style={{ color: palette.textMuted }}
+                matchingTheorists.map((t) => {
+                  const matchedWorks = findMatchingWorksForQuery(
+                    t,
+                    MONOGRAPHS[t.id],
+                    searchQuery
+                  );
+                  const previewWork = matchedWorks[0] ?? t.majorWorks[0];
+                  const openTargetTab: ChamberTab =
+                    matchedWorks.length > 0 ? 'biography' : 'overview';
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        onJumpToTheorist(t.id, true, openTargetTab);
+                        setSearchOpen(false);
+                      }}
+                      className="w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer space-y-0.5"
+                      style={{
+                        borderColor: palette.border,
+                        color: palette.textPrimary,
+                      }}
                     >
-                      {t.lifespan}
-                    </span>
-                  </button>
-                ))
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-serif text-base font-medium">{t.name}</span>
+                        <span
+                          className="font-mono text-[10px] tabular-nums whitespace-nowrap"
+                          style={{ color: palette.textMuted }}
+                        >
+                          {t.lifespan}
+                        </span>
+                      </div>
+                      {previewWork && (
+                        <p
+                          className="text-[11px] truncate"
+                          style={{
+                            color:
+                              matchedWorks.length > 0
+                                ? palette.threadColors[t.threads[0]]
+                                : palette.textMuted,
+                          }}
+                        >
+                          <span>
+                            {matchedWorks.length > 0 ? 'Book / writing: ' : 'Start with: '}
+                          </span>
+                          <em className="font-serif">{previewWork.title}</em>
+                          <span> ({previewWork.year})</span>
+                        </p>
+                      )}
+                    </button>
+                  );
+                })
+              )}
+
+              {onOpenWorksSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const q = searchQuery.trim();
+                    setSearchOpen(false);
+                    onOpenWorksSearch(q);
+                  }}
+                  className="w-full text-left px-3.5 py-2 text-[11px] font-mono uppercase tracking-wider cursor-pointer"
+                  style={{
+                    borderColor: palette.border,
+                    backgroundColor: palette.surfaceElevatedBg,
+                    color: palette.accent,
+                  }}
+                >
+                  Search all books &amp; writings →
+                </button>
               )}
             </div>
           )}
