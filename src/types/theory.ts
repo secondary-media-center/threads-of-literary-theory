@@ -22,7 +22,7 @@ export type EraId =
   | 'poststructuralism'
   | 'contemporary';
 
-export type DisplayMode = 'sero' | 'regular';
+export type DisplayMode = 'sero' | 'regular' | 'phone';
 
 export type ThemeMode = 'dark' | 'light' | 'colourful';
 

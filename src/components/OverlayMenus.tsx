@@ -67,7 +67,7 @@ export function OverlayMenus({
       aria-modal="true"
       aria-label={`${activeMenu} overlay menu`}
       data-testid={`menu-overlay-${activeMenu}`}
-      className="fixed inset-0 top-14 z-30 flex justify-end"
+      className="absolute inset-0 z-30 flex justify-end"
       style={{ backgroundColor: palette.backdropScrim }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

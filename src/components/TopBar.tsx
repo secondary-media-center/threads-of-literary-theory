@@ -1,4 +1,5 @@
-import { Monitor, Moon, Palette, Sun } from 'lucide-react';
+import { Check, ChevronDown, Monitor, Moon, Palette, Smartphone, Sun } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { DisplayMode, ThemeMode } from '../types/theory';
 import { getNextThemeMode, getThemePalette } from '../utils/themePalette';
 
@@ -8,7 +9,7 @@ interface TopBarProps {
   activeMenu: MenuPanel;
   onSelectMenu: (menu: MenuPanel) => void;
   displayMode: DisplayMode;
-  onToggleDisplayMode: () => void;
+  onSelectDisplayMode: (mode: DisplayMode) => void;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
 }
@@ -43,27 +44,82 @@ function ThemeIcon({ mode }: { mode: ThemeMode }) {
   return <Moon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
 }
 
+function DisplayModeIcon({ mode }: { mode: DisplayMode }) {
+  if (mode === 'regular') return <Monitor className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+  if (mode === 'phone') return <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+  return <SeroIcon />;
+}
+
+const DISPLAY_MODE_OPTIONS: Array<{
+  id: DisplayMode;
+  shortLabel: string;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: 'sero',
+    shortLabel: 'Sero 9:16',
+    label: 'Sero 9:16 View',
+    description: '43″ vertical exhibition monolith',
+  },
+  {
+    id: 'regular',
+    shortLabel: 'Regular',
+    label: 'Regular Screen',
+    description: 'Widescreen horizontal river',
+  },
+  {
+    id: 'phone',
+    shortLabel: 'Phone',
+    label: 'Phone View',
+    description: 'Mobile vertical + pinch-to-zoom',
+  },
+];
+
 export function TopBar({
   activeMenu,
   onSelectMenu,
   displayMode,
-  onToggleDisplayMode,
+  onSelectDisplayMode,
   themeMode,
   onCycleThemeMode,
 }: TopBarProps) {
-  const isSero = displayMode === 'sero';
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const modeMenuRef = useRef<HTMLDivElement | null>(null);
   const palette = getThemePalette(themeMode);
   const nextTheme = getThemePalette(getNextThemeMode(themeMode));
+  const activeModeMeta =
+    DISPLAY_MODE_OPTIONS.find((opt) => opt.id === displayMode) ?? DISPLAY_MODE_OPTIONS[0];
+
+  useEffect(() => {
+    if (!modeMenuOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (modeMenuRef.current && !modeMenuRef.current.contains(e.target as Node)) {
+        setModeMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setModeMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [modeMenuOpen]);
 
   return (
     <header
-      className="relative z-40 h-14 border-b transition-colors duration-200"
+      className="relative z-40 shrink-0 border-b transition-colors duration-200"
       style={{
         backgroundColor: palette.headerBg,
         borderColor: palette.border,
       }}
     >
-      <div className="h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6">
+      <div className="h-14 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-6">
         {/* Zone 1: Single text wordmark */}
         <button
           type="button"
@@ -99,15 +155,15 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Theme Switcher (Dark / Light / Colourful) + Display Mode Toggle (Sero 9:16 / Regular) */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Theme Switcher (Dark / Light / Colourful) + Display Mode Selector (Sero 9:16 / Regular / Phone) */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onCycleThemeMode}
             data-testid="theme-mode-toggle"
             aria-label={`Color theme: ${palette.label}. Switch to ${nextTheme.label}`}
             title={`Theme: ${palette.label} — click for ${nextTheme.label}`}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[38px] text-xs font-medium border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[38px] text-[11px] sm:text-xs font-medium border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: palette.surfaceElevatedBg,
               borderColor: themeMode === 'colourful' ? palette.accent : palette.borderStrong,
@@ -118,37 +174,93 @@ export function TopBar({
             <span>{palette.shortLabel}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleDisplayMode}
-            aria-label={isSero ? 'Switch to Regular Screen view' : 'Switch to Sero 9:16 vertical view'}
-            aria-pressed={isSero}
-            data-testid="display-mode-toggle"
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 min-h-[38px] text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: palette.primaryButtonBg,
-              color: palette.primaryButtonText,
-            }}
-          >
-            {isSero ? (
-              <>
-                <Monitor className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden xs:inline sm:inline">Regular Screen</span>
-              </>
-            ) : (
-              <>
-                <SeroIcon />
-                <span>Sero 9:16 View</span>
-              </>
+          <div ref={modeMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setModeMenuOpen((o) => !o)}
+              aria-haspopup="menu"
+              aria-expanded={modeMenuOpen}
+              aria-label={`Screen layout: ${activeModeMeta.label}. Choose Sero 9:16, Regular Screen, or Phone View`}
+              data-testid="display-mode-toggle"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[34px] sm:min-h-[38px] text-[11px] sm:text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                backgroundColor: palette.primaryButtonBg,
+                color: palette.primaryButtonText,
+              }}
+            >
+              <DisplayModeIcon mode={displayMode} />
+              <span className="sm:hidden">{activeModeMeta.shortLabel}</span>
+              <span className="hidden sm:inline">{activeModeMeta.label}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 shrink-0 transition-transform ${modeMenuOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {modeMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Choose display layout"
+                data-testid="display-mode-menu"
+                className="absolute right-0 top-full mt-1.5 w-60 border shadow-2xl py-1 z-50"
+                style={{
+                  backgroundColor: palette.surfaceBg,
+                  borderColor: palette.borderStrong,
+                  color: palette.textPrimary,
+                }}
+              >
+                {DISPLAY_MODE_OPTIONS.map((opt) => {
+                  const isActive = opt.id === displayMode;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      data-testid={`display-mode-option-${opt.id}`}
+                      onClick={() => {
+                        onSelectDisplayMode(opt.id);
+                        setModeMenuOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-2.5 flex items-start justify-between gap-2 transition-colors cursor-pointer"
+                      style={{
+                        backgroundColor: isActive ? palette.surfaceElevatedBg : 'transparent',
+                        color: palette.textPrimary,
+                      }}
+                    >
+                      <span className="flex items-start gap-2.5 min-w-0">
+                        <span className="pt-0.5 shrink-0" style={{ color: isActive ? palette.accent : palette.textMuted }}>
+                          <DisplayModeIcon mode={opt.id} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-medium leading-tight">
+                            {opt.label}
+                          </span>
+                          <span className="block text-[10.5px] mt-0.5" style={{ color: palette.textMuted }}>
+                            {opt.description}
+                          </span>
+                        </span>
+                      </span>
+                      {isActive && (
+                        <Check
+                          className="w-3.5 h-3.5 shrink-0 mt-0.5"
+                          style={{ color: palette.accent }}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             )}
-          </button>
+          </div>
         </div>
       </div>
 
-      {/* Compact single-line mobile/portrait menu strip */}
+      {/* Compact single-line mobile/portrait menu strip in document flow so it never covers panel controls */}
       <nav
         aria-label="Exhibition menus mobile"
-        className="md:hidden absolute top-14 inset-x-0 h-9 px-4 flex items-center justify-between gap-2 border-b"
+        className="md:hidden h-9 px-3 flex items-center justify-between gap-1 border-t"
         style={{
           backgroundColor: palette.headerBg,
           borderColor: palette.border,

@@ -8,6 +8,7 @@ import {
   computeWorldLayout,
   getDefaultCamera,
   getEdgeCurve,
+  pinchCameraStep,
   sampleCubicBezier,
   THREAD_LANE_ORDER,
   zoomCameraAroundPoint,
@@ -234,6 +235,7 @@ export function LivingTheoryCanvas({
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
+    startedOnNode: boolean;
     startX: number;
     startY: number;
     camStartX: number;
@@ -241,11 +243,27 @@ export function LivingTheoryCanvas({
   }>({
     active: false,
     moved: false,
+    startedOnNode: false,
     startX: 0,
     startY: 0,
     camStartX: 0,
     camStartY: 0,
   });
+
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<{
+    active: boolean;
+    prevDist: number;
+    prevMidX: number;
+    prevMidY: number;
+  }>({
+    active: false,
+    prevDist: 0,
+    prevMidX: 0,
+    prevMidY: 0,
+  });
+  const suppressNodeClickRef = useRef(false);
+  const suppressTimerRef = useRef<number | null>(null);
 
   // Track container dimensions accurately WITHOUT resetting or auto-centering the camera when panel opens/resizes
   useEffect(() => {
@@ -282,24 +300,26 @@ export function LivingTheoryCanvas({
     lastHandledNonceRef.current = command.nonce;
     const curr = targetCamRef.current;
     const vp = viewportRef.current;
+    const isVertical = layout.mode === 'sero' || layout.mode === 'phone';
+    const isPhoneLayout = layout.mode === 'phone';
 
     if (command.type === 'focusNode' && command.id) {
       const node = layout.nodeMap.get(command.id);
       if (!node) return;
-      const maxPortraitZoom = Math.min(0.84, Math.max(0.38, (vp.w * 0.94) / layout.width));
-      const desiredZoom =
-        layout.mode === 'sero'
-          ? Math.min(curr.zoom, maxPortraitZoom)
-          : Math.max(curr.zoom, 0.8);
+      const maxPortraitZoom = isPhoneLayout
+        ? Math.min(1.04, Math.max(0.42, (vp.w * 0.96) / layout.width))
+        : Math.min(0.84, Math.max(0.38, (vp.w * 0.94) / layout.width));
+      const desiredZoom = isVertical
+        ? Math.min(curr.zoom, maxPortraitZoom)
+        : Math.max(curr.zoom, 0.8);
       setCameraTarget(
         clampCamera(
           {
-            x: layout.mode === 'sero' ? layout.width / 2 : node.x,
-            y: layout.mode === 'sero' ? node.y : layout.height / 2,
-            zoom:
-              layout.mode === 'sero'
-                ? Math.max(desiredZoom, Math.min(0.76, maxPortraitZoom))
-                : desiredZoom,
+            x: isVertical ? layout.width / 2 : node.x,
+            y: isVertical ? node.y : layout.height / 2,
+            zoom: isVertical
+              ? Math.max(desiredZoom, Math.min(0.76, maxPortraitZoom))
+              : desiredZoom,
           },
           layout
         )
@@ -310,16 +330,17 @@ export function LivingTheoryCanvas({
     if (command.type === 'focusEra' && command.eraId) {
       const marker = layout.eraMarkers.find((m) => m.era.id === command.eraId);
       if (!marker) return;
-      const maxPortraitZoom = Math.min(0.84, Math.max(0.38, (vp.w * 0.94) / layout.width));
+      const maxPortraitZoom = isPhoneLayout
+        ? Math.min(1.04, Math.max(0.42, (vp.w * 0.96) / layout.width))
+        : Math.min(0.84, Math.max(0.38, (vp.w * 0.94) / layout.width));
       setCameraTarget(
         clampCamera(
           {
-            x: layout.mode === 'sero' ? layout.width / 2 : marker.axisPos + 280,
-            y: layout.mode === 'sero' ? marker.axisPos + 220 : layout.height / 2,
-            zoom:
-              layout.mode === 'sero'
-                ? Math.min(curr.zoom, maxPortraitZoom)
-                : Math.max(curr.zoom, 0.76),
+            x: isVertical ? layout.width / 2 : marker.axisPos + 280,
+            y: isVertical ? marker.axisPos + 220 : layout.height / 2,
+            zoom: isVertical
+              ? Math.min(curr.zoom, maxPortraitZoom)
+              : Math.max(curr.zoom, 0.76),
           },
           layout
         )
@@ -343,7 +364,7 @@ export function LivingTheoryCanvas({
     }
 
     if (command.type === 'fitAll') {
-      if (layout.mode === 'sero') {
+      if (isVertical) {
         const fitZoom = Math.min(0.68, Math.max(0.32, (vp.h - 140) / layout.height));
         setCameraTarget(clampCamera({ x: layout.width / 2, y: layout.height / 2, zoom: fitZoom }, layout));
         return;
@@ -359,13 +380,14 @@ export function LivingTheoryCanvas({
     const node = layout.nodeMap.get(selectedId);
     if (!node) return;
     const vp = viewportRef.current;
-    const maxPortraitZoom = Math.min(0.86, Math.max(0.38, (vp.w * 0.94) / layout.width));
+    const isVertical = layout.mode === 'sero' || layout.mode === 'phone';
+    const maxPortraitZoom = Math.min(0.92, Math.max(0.38, (vp.w * 0.94) / layout.width));
     setCameraTarget(
       clampCamera(
         {
-          x: layout.mode === 'sero' ? layout.width / 2 : node.x,
-          y: layout.mode === 'sero' ? node.y : layout.height / 2,
-          zoom: layout.mode === 'sero' ? maxPortraitZoom : 0.88,
+          x: isVertical ? layout.width / 2 : node.x,
+          y: isVertical ? node.y : layout.height / 2,
+          zoom: isVertical ? maxPortraitZoom : 0.88,
         },
         layout
       )
@@ -401,7 +423,7 @@ export function LivingTheoryCanvas({
         return;
       }
 
-      if (displayMode === 'sero') {
+      if (displayMode === 'sero' || displayMode === 'phone') {
         setCameraTarget(
           clampCamera(
             {
@@ -428,9 +450,30 @@ export function LivingTheoryCanvas({
       );
     };
 
+    const preventSafariGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
     el.addEventListener('wheel', handleNativeWheel, { passive: false });
-    return () => el.removeEventListener('wheel', handleNativeWheel);
+    el.addEventListener('gesturestart', preventSafariGesture, { passive: false });
+    el.addEventListener('gesturechange', preventSafariGesture, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', handleNativeWheel);
+      el.removeEventListener('gesturestart', preventSafariGesture);
+      el.removeEventListener('gesturechange', preventSafariGesture);
+    };
   }, [displayMode, layout, onUserInteract, setCameraTarget]);
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
+
+  const isVerticalMode = displayMode === 'sero' || displayMode === 'phone';
+  const isPhoneMode = displayMode === 'phone';
 
   const centerAxis = layout.threadLaneOffsets['reality-hyperreality'];
   const threadedStrands = useMemo(
@@ -460,27 +503,144 @@ export function LivingTheoryCanvas({
   const translateX = viewport.w / 2 - snapCam.x * snapCam.zoom;
   const translateY = viewport.h / 2 - snapCam.y * snapCam.zoom;
 
+  const getPinchMetrics = () => {
+    const pts = Array.from(activePointersRef.current.values());
+    if (pts.length < 2 || !containerRef.current) return null;
+    const rect = containerRef.current.getBoundingClientRect();
+    const p1 = pts[0];
+    const p2 = pts[1];
+    return {
+      dist: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+      midX: (p1.x + p2.x) / 2 - rect.left,
+      midY: (p1.y + p2.y) / 2 - rect.top,
+      vpW: rect.width || viewportRef.current.w,
+      vpH: rect.height || viewportRef.current.h,
+    };
+  };
+
+  const armSuppressClickReset = () => {
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+    }
+    suppressTimerRef.current = window.setTimeout(() => {
+      suppressNodeClickRef.current = false;
+      suppressTimerRef.current = null;
+    }, 90);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('[data-node-trigger="true"]')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current.active = true;
-    dragRef.current.moved = false;
-    dragRef.current.startX = e.clientX;
-    dragRef.current.startY = e.clientY;
-    dragRef.current.camStartX = renderedCamRef.current.x;
-    dragRef.current.camStartY = renderedCamRef.current.y;
-    isDraggingRef.current = true;
-    setIsDragging(true);
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = null;
+      suppressNodeClickRef.current = false;
+    }
+
+    const startedOnNode = Boolean((e.target as HTMLElement).closest('[data-node-trigger="true"]'));
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 1) {
+      if (!startedOnNode) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic events without capture support
+        }
+      }
+      dragRef.current.active = true;
+      dragRef.current.moved = false;
+      dragRef.current.startedOnNode = startedOnNode;
+      dragRef.current.startX = e.clientX;
+      dragRef.current.startY = e.clientY;
+      dragRef.current.camStartX = renderedCamRef.current.x;
+      dragRef.current.camStartY = renderedCamRef.current.y;
+      pinchRef.current.active = false;
+      if (!startedOnNode) {
+        isDraggingRef.current = true;
+        setIsDragging(true);
+      }
+      return;
+    }
+
+    // Two or more active touch pointers: enter multi-touch pinch-to-zoom + two-finger pan
+    if (activePointersRef.current.size >= 2) {
+      const metrics = getPinchMetrics();
+      if (!metrics) return;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+      onUserInteract();
+      suppressNodeClickRef.current = true;
+      dragRef.current.active = false;
+      dragRef.current.moved = true;
+      pinchRef.current.active = true;
+      pinchRef.current.prevDist = metrics.dist;
+      pinchRef.current.prevMidX = metrics.midX;
+      pinchRef.current.prevMidY = metrics.midY;
+      isDraggingRef.current = true;
+      setIsDragging(true);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!activePointersRef.current.has(e.pointerId)) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size >= 2) {
+      const metrics = getPinchMetrics();
+      if (!metrics) return;
+      if (!pinchRef.current.active) {
+        pinchRef.current.active = true;
+        pinchRef.current.prevDist = metrics.dist;
+        pinchRef.current.prevMidX = metrics.midX;
+        pinchRef.current.prevMidY = metrics.midY;
+        return;
+      }
+
+      const next = pinchCameraStep(
+        renderedCamRef.current,
+        pinchRef.current.prevDist,
+        metrics.dist,
+        pinchRef.current.prevMidX,
+        pinchRef.current.prevMidY,
+        metrics.midX,
+        metrics.midY,
+        metrics.vpW,
+        metrics.vpH,
+        layout
+      );
+      pinchRef.current.prevDist = metrics.dist;
+      pinchRef.current.prevMidX = metrics.midX;
+      pinchRef.current.prevMidY = metrics.midY;
+      suppressNodeClickRef.current = true;
+      onUserInteract();
+      setCameraTarget(next, true);
+      return;
+    }
+
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
-    if (Math.hypot(dx, dy) > 4) {
+    const moveThreshold = dragRef.current.startedOnNode ? 7 : 4;
+    if (!dragRef.current.moved && Math.hypot(dx, dy) > moveThreshold) {
       dragRef.current.moved = true;
+      suppressNodeClickRef.current = true;
+      isDraggingRef.current = true;
+      setIsDragging(true);
       onUserInteract();
+      if (dragRef.current.startedOnNode) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore capture errors
+        }
+      }
     }
+    if (!dragRef.current.moved && dragRef.current.startedOnNode) return;
+
     const zoom = renderedCamRef.current.zoom;
     const next = clampCamera(
       {
@@ -494,21 +654,52 @@ export function LivingTheoryCanvas({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic events
     }
-    dragRef.current.active = false;
-    isDraggingRef.current = false;
-    setIsDragging(false);
+
+    activePointersRef.current.delete(e.pointerId);
+
+    if (activePointersRef.current.size === 1) {
+      // Seamlessly resume 1-finger pan with the remaining finger without camera jump
+      const remaining = Array.from(activePointersRef.current.values())[0];
+      pinchRef.current.active = false;
+      dragRef.current.active = true;
+      dragRef.current.moved = true;
+      dragRef.current.startedOnNode = false;
+      dragRef.current.startX = remaining.x;
+      dragRef.current.startY = remaining.y;
+      dragRef.current.camStartX = renderedCamRef.current.x;
+      dragRef.current.camStartY = renderedCamRef.current.y;
+      return;
+    }
+
+    if (activePointersRef.current.size === 0) {
+      const hadGesture = dragRef.current.moved || pinchRef.current.active;
+      dragRef.current.active = false;
+      dragRef.current.moved = false;
+      dragRef.current.startedOnNode = false;
+      pinchRef.current.active = false;
+      isDraggingRef.current = false;
+      setIsDragging(false);
+      if (hadGesture) {
+        armSuppressClickReset();
+      }
+    }
   };
 
-  // Single click selects the thinker and opens/updates the docked right-side monograph WITHOUT centering the canvas
+  // Single click selects the thinker and opens/updates the docked monograph WITHOUT centering the canvas
   const handleNodeClick = (id: string) => {
+    if (suppressNodeClickRef.current) return;
     onUserInteract();
     onSelectTheorist(id, true);
   };
 
-  // Show subtle 9:16 Sero corner crop marks only when canvas is full-width (not docked split-view)
+  // Show subtle 9:16 Sero corner crop marks only when Sero mode is full-width (not Phone or split-view)
   const showSeroCropMarks =
     !dossierOpen && displayMode === 'sero' && viewport.w / Math.max(1, viewport.h) > 0.85;
   const cropTop = 62;
@@ -534,6 +725,7 @@ export function LivingTheoryCanvas({
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
       style={{
+        touchAction: 'none',
         backgroundColor: palette.canvasBg,
         backgroundImage: `linear-gradient(to right, ${palette.gridLine} 1px, transparent 1px), linear-gradient(to bottom, ${palette.gridLine} 1px, transparent 1px)`,
         backgroundSize: `${Math.max(48, 140 * snapCam.zoom)}px ${Math.max(48, 140 * snapCam.zoom)}px`,
@@ -562,7 +754,7 @@ export function LivingTheoryCanvas({
         width={viewport.w}
         height={viewport.h}
         viewBox={`${vbX.toFixed(2)} ${vbY.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`}
-        className="block w-full h-full"
+        className="block w-full h-full touch-none"
       >
         {/* 0. Purposeful Historical Epoch Pigment Wash Bands (visible in Colourful Mode) */}
         {palette.eraAuraOpacity > 0 && (
@@ -570,7 +762,7 @@ export function LivingTheoryCanvas({
             {layout.eraMarkers.map((marker) => {
               const auraColor = palette.eraAuras[marker.era.id];
               if (!auraColor || auraColor === 'transparent') return null;
-              return displayMode === 'sero' ? (
+              return isVerticalMode ? (
                 <linearGradient
                   key={`grad-${marker.era.id}`}
                   id={`era-wash-${marker.era.id}`}
@@ -608,10 +800,10 @@ export function LivingTheoryCanvas({
             if (!auraColor || auraColor === 'transparent') return null;
             const nextPos =
               layout.eraMarkers[idx + 1]?.axisPos ??
-              (displayMode === 'sero' ? layout.height : layout.width);
+              (isVerticalMode ? layout.height : layout.width);
             const bandSpan = Math.max(120, nextPos - marker.axisPos);
 
-            return displayMode === 'sero' ? (
+            return isVerticalMode ? (
               <rect
                 key={`aura-${marker.era.id}`}
                 x={-160}
@@ -696,12 +888,12 @@ export function LivingTheoryCanvas({
             const nucleusX = layout.width / 2;
             const nucleusY = layout.height / 2;
             const outerStrands = THREAD_LANE_ORDER.filter((id) => id !== 'reality-hyperreality');
-            const coreR = displayMode === 'sero' ? 116 : 104;
+            const coreR = isVerticalMode ? (isPhoneMode ? 96 : 116) : 104;
 
             return (
               <g aria-hidden="true" data-testid="reality-central-axis">
                 {/* Quiet architectural Nucleus title anchored at the origin of the central spine */}
-                {displayMode === 'sero' ? (
+                {isVerticalMode ? (
                   <text
                     x={centerAxis}
                     y={52}
@@ -753,7 +945,7 @@ export function LivingTheoryCanvas({
                     const rank = isFirstHalf ? 5 - idx : idx - 6; // 0 (innermost lane) -> 5 (outermost lane)
                     const altSign = rank % 2 === 0 ? -1 : 1;
 
-                    if (displayMode === 'sero') {
+                    if (isVerticalMode) {
                       const targetDx = lane - nucleusX;
                       const xDir = targetDx < 0 ? -1 : 1;
                       // Fan gracefully across all four quadrants around the Nucleus perimeter
@@ -958,8 +1150,8 @@ export function LivingTheoryCanvas({
                       <g key={`radiate-${node.id}`}>
                         {/* Anchor tick on the central Philosophical Nucleus spine */}
                         <circle
-                          cx={displayMode === 'sero' ? centerAxis : node.x}
-                          cy={displayMode === 'sero' ? node.y : centerAxis}
+                          cx={isVerticalMode ? centerAxis : node.x}
+                          cy={isVerticalMode ? node.y : centerAxis}
                           r={isActiveNode ? 4.2 : 3}
                           fill={realityColor}
                           fillOpacity={isActiveNode ? 0.95 : 0.72}
@@ -967,7 +1159,7 @@ export function LivingTheoryCanvas({
                         {otherThreads.map((th) => {
                           const targetLane = layout.threadLaneOffsets[th];
                           const strandColor = palette.threadColors[th];
-                          if (displayMode === 'sero') {
+                          if (isVerticalMode) {
                             const midX = (centerAxis + targetLane) / 2;
                             return (
                               <g key={`rad-${node.id}-${th}`}>
@@ -1024,7 +1216,7 @@ export function LivingTheoryCanvas({
               ? palette.eraAuras[era.id]
               : palette.textPrimary;
 
-          return displayMode === 'sero' ? (
+          return isVerticalMode ? (
             <g key={era.id}>
               <line
                 x1={52}
@@ -1282,7 +1474,7 @@ export function LivingTheoryCanvas({
               className="cursor-pointer focus:outline-none"
             >
               {/* Generous invisible hit circle for easy tapping/clicking */}
-              <circle cx={0} cy={0} r={r + 16} fill="transparent" />
+              <circle cx={0} cy={0} r={r + (isPhoneMode ? 22 : 16)} fill="transparent" />
 
               <SigilSvg
                 theoristId={node.id}
@@ -1296,7 +1488,7 @@ export function LivingTheoryCanvas({
               />
 
               {/* Editorial typography with subtle background halo so labels stay crisp over threads */}
-              {displayMode === 'sero' ? (
+              {isVerticalMode ? (
                 <g
                   transform={`translate(${toRight ? r + 20 : -(r + 20)}, 0)`}
                   textAnchor={toRight ? 'start' : 'end'}
@@ -1319,7 +1511,15 @@ export function LivingTheoryCanvas({
                     stroke={palette.textHaloStroke}
                     strokeWidth={5}
                     strokeLinejoin="round"
-                    fontSize={isSelected ? 25 : 21}
+                    fontSize={
+                      isPhoneMode
+                        ? isSelected
+                          ? 26.5
+                          : 22.5
+                        : isSelected
+                          ? 25
+                          : 21
+                    }
                     fontWeight={isSelected ? 600 : 500}
                     fontFamily="Cormorant Garamond, Georgia, serif"
                   >
@@ -1331,7 +1531,7 @@ export function LivingTheoryCanvas({
                     stroke={palette.textHaloStroke}
                     strokeWidth={4}
                     strokeLinejoin="round"
-                    fontSize={11}
+                    fontSize={isPhoneMode ? 11.5 : 11}
                     fontFamily="IBM Plex Mono, monospace"
                   >
                     {node.theorist.lifespan}
@@ -1343,7 +1543,7 @@ export function LivingTheoryCanvas({
                       stroke={palette.textHaloStroke}
                       strokeWidth={4}
                       strokeLinejoin="round"
-                      fontSize={14.5}
+                      fontSize={isPhoneMode ? 15 : 14.5}
                       fontStyle="italic"
                       fontFamily="Cormorant Garamond, Georgia, serif"
                     >

@@ -298,7 +298,7 @@ export function TheoristDossier({
     >
       {/* Monumental Editorial Monograph Header */}
       <div
-        className="relative px-5 sm:px-7 pt-5 pb-4 border-b shrink-0"
+        className="relative px-4 sm:px-7 pt-3.5 sm:pt-5 pb-3.5 sm:pb-4 border-b shrink-0"
         style={{
           borderColor: palette.border,
           background:
@@ -307,7 +307,7 @@ export function TheoristDossier({
               : `linear-gradient(125deg, ${primaryColor}12 0%, transparent 62%)`,
         }}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start gap-3.5 min-w-0">
             {/* Live Vector Philosophical Sigil */}
             <div className="shrink-0 pt-0.5 hidden sm:block" aria-hidden="true">
@@ -453,15 +453,17 @@ export function TheoristDossier({
                   type="button"
                   onClick={onClose}
                   data-testid="close-dossier-button"
-                  aria-label="Close theorist monograph panel"
-                  className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center border transition-colors cursor-pointer"
+                  aria-label="Back to threads canvas"
+                  title="Return to threads canvas"
+                  className="inline-flex items-center gap-1.5 px-2.5 md:px-1.5 py-1.5 min-w-[36px] min-h-[36px] justify-center border transition-colors cursor-pointer whitespace-nowrap"
                   style={{
-                    color: palette.textSecondary,
-                    borderColor: palette.border,
+                    color: palette.textPrimary,
+                    borderColor: palette.borderStrong,
                     backgroundColor: palette.surfaceElevatedBg,
                   }}
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <span className="md:hidden text-xs font-medium">Threads</span>
+                  <X className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
               )}
             </div>

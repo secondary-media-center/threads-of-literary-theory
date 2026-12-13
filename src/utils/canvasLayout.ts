@@ -140,20 +140,23 @@ export function computeWorldLayout(
   const nodes: CanvasNodeLayout[] = [];
   const eraMarkers: CanvasEraMarker[] = [];
 
-  if (mode === 'sero') {
-    // Tall 9:16 vertical monolith flowing from Plato (top) to Contemporary (bottom)
-    // with Reality, Truth & Hyperreality anchored directly down the central spine
-    const width = 980;
+  if (mode === 'sero' || mode === 'phone') {
+    // Vertical monolith flowing from Plato (top) to Contemporary (bottom)
+    // with Reality, Truth & Hyperreality anchored directly down the central spine.
+    // Phone mode refines width and spacing slightly so nodes and type stay crisp on narrow viewports.
+    const isPhone = mode === 'phone';
+    const width = isPhone ? 780 : 980;
     const centerX = width / 2;
-    const laneSpread = 58;
+    const laneSpread = isPhone ? 44 : 58;
     const threadLaneOffsets = {} as Record<ThreadId, number>;
     THREAD_LANE_ORDER.forEach((th, i) => {
       threadLaneOffsets[th] = centerX + (i - 6) * laneSpread;
     });
 
-    let cursorY = 160;
-    const eraGap = 112;
-    const itemStepY = 128;
+    let cursorY = isPhone ? 150 : 160;
+    const eraGap = isPhone ? 116 : 112;
+    const itemStepY = isPhone ? 136 : 128;
+    const sidePad = isPhone ? 175 : 235;
     let globalIdx = 0;
 
     grouped.forEach(({ era, items }, eraIdx) => {
@@ -166,9 +169,9 @@ export function computeWorldLayout(
         const side = globalIdx % 2 === 0 ? -1 : 1;
         // Core Reality thinkers gravitate subtly toward the luminous central spine; others pendulum cleanly left/right
         const targetX = isRealityCore
-          ? centerX + side * 68 + (laneAvg - centerX) * 0.25
-          : centerX + side * 145 + (laneAvg - centerX) * 0.44;
-        const clampedX = Math.max(235, Math.min(width - 235, targetX));
+          ? centerX + side * (isPhone ? 54 : 68) + (laneAvg - centerX) * 0.25
+          : centerX + side * (isPhone ? 108 : 145) + (laneAvg - centerX) * 0.44;
+        const clampedX = Math.max(sidePad, Math.min(width - sidePad, targetX));
 
         nodes.push({
           id: t.id,
@@ -176,7 +179,7 @@ export function computeWorldLayout(
           x: Math.round(clampedX),
           y: cursorY,
           eraIndex: eraIdx,
-          radius: 28,
+          radius: isPhone ? 29 : 28,
           primaryColor: LUMINOUS_THREAD_COLORS[t.threads[0]],
         });
 
@@ -189,7 +192,7 @@ export function computeWorldLayout(
 
     const rawHeight = cursorY + 140;
     const rawMidY = rawHeight / 2;
-    const nucleusSanctuary = 380;
+    const nucleusSanctuary = isPhone ? 340 : 380;
     nodes.forEach((n) => {
       if (n.y >= rawMidY) n.y += nucleusSanctuary;
     });
@@ -364,7 +367,7 @@ export function getEdgeCurve(
   dst: { x: number; y: number },
   mode: DisplayMode
 ): CubicCurve {
-  if (mode === 'sero') {
+  if (mode === 'sero' || mode === 'phone') {
     const dy = dst.y - src.y;
     const pull = Math.max(85, Math.abs(dy) * 0.45);
     return {
@@ -423,9 +426,10 @@ export function buildThreadedStrandPath(
   strandIndex: number
 ): ThreadedStrandGeometry {
   const isCentral = threadId === 'reality-hyperreality';
+  const isVertical = layout.mode === 'sero' || layout.mode === 'phone';
   const belonging = layout.nodes
     .filter((n) => n.theorist.threads.includes(threadId))
-    .sort((a, b) => (layout.mode === 'sero' ? a.y - b.y : a.x - b.x));
+    .sort((a, b) => (isVertical ? a.y - b.y : a.x - b.x));
 
   const anchors = belonging.map((n) => ({ id: n.id, x: n.x, y: n.y }));
 
@@ -442,7 +446,7 @@ export function buildThreadedStrandPath(
 
   for (const node of belonging) {
     if (isCentral && !insertedNucleus) {
-      const pastCenter = layout.mode === 'sero' ? node.y > nucleusY : node.x > nucleusX;
+      const pastCenter = isVertical ? node.y > nucleusY : node.x > nucleusX;
       if (pastCenter) {
         waypoints.push({ x: nucleusX, y: nucleusY });
         insertedNucleus = true;
@@ -466,7 +470,7 @@ export function buildThreadedStrandPath(
     const p0 = waypoints[i];
     const p1 = waypoints[i + 1];
 
-    if (layout.mode === 'sero') {
+    if (isVertical) {
       const dy = p1.y - p0.y;
       const pull = Math.min(220, Math.max(48, Math.abs(dy) * 0.44));
       const cx1 = p0.x + lateralOffset;
@@ -535,13 +539,19 @@ export function findNodeAtWorldPoint(
   return closest;
 }
 
+export function getMaxZoomForMode(mode: DisplayMode): number {
+  return mode === 'phone' ? 2.1 : 1.65;
+}
+
 export function clampCamera(
   camera: CameraState,
   layout: WorldLayout
 ): CameraState {
-  const zoom = Math.max(0.32, Math.min(1.65, camera.zoom));
-  const padX = layout.mode === 'sero' ? 220 : 280;
-  const padY = layout.mode === 'sero' ? 280 : 200;
+  const maxZoom = getMaxZoomForMode(layout.mode);
+  const zoom = Math.max(0.32, Math.min(maxZoom, camera.zoom));
+  const isVertical = layout.mode === 'sero' || layout.mode === 'phone';
+  const padX = isVertical ? 220 : 280;
+  const padY = isVertical ? 280 : 200;
 
   return {
     zoom,
@@ -551,7 +561,7 @@ export function clampCamera(
 }
 
 /**
- * Smoothly scales zoom around a specific screen coordinate (cursor or viewport center),
+ * Smoothly scales zoom around a specific screen coordinate (cursor or pinch midpoint),
  * keeping the exact world point beneath that coordinate stationary.
  */
 export function zoomCameraAroundPoint(
@@ -564,9 +574,43 @@ export function zoomCameraAroundPoint(
   layout: WorldLayout
 ): CameraState {
   const worldBefore = screenToWorld(anchorScreenX, anchorScreenY, viewportW, viewportH, camera);
-  const nextZoom = Math.max(0.32, Math.min(1.65, camera.zoom * scaleFactor));
+  const maxZoom = getMaxZoomForMode(layout.mode);
+  const nextZoom = Math.max(0.32, Math.min(maxZoom, camera.zoom * scaleFactor));
   const nextX = worldBefore.x - (anchorScreenX - viewportW / 2) / nextZoom;
   const nextY = worldBefore.y - (anchorScreenY - viewportH / 2) / nextZoom;
+
+  return clampCamera(
+    {
+      x: nextX,
+      y: nextY,
+      zoom: nextZoom,
+    },
+    layout
+  );
+}
+
+/**
+ * Applies an incremental multi-touch pinch + two-finger pan step, keeping the world point
+ * under the previous finger midpoint anchored beneath the new finger midpoint.
+ */
+export function pinchCameraStep(
+  camera: CameraState,
+  prevDist: number,
+  currDist: number,
+  prevMidX: number,
+  prevMidY: number,
+  currMidX: number,
+  currMidY: number,
+  viewportW: number,
+  viewportH: number,
+  layout: WorldLayout
+): CameraState {
+  const worldAtPrevMid = screenToWorld(prevMidX, prevMidY, viewportW, viewportH, camera);
+  const scaleFactor = currDist / Math.max(1, prevDist);
+  const maxZoom = getMaxZoomForMode(layout.mode);
+  const nextZoom = Math.max(0.32, Math.min(maxZoom, camera.zoom * scaleFactor));
+  const nextX = worldAtPrevMid.x - (currMidX - viewportW / 2) / nextZoom;
+  const nextY = worldAtPrevMid.y - (currMidY - viewportH / 2) / nextZoom;
 
   return clampCamera(
     {
@@ -586,13 +630,13 @@ export function getDefaultCamera(
 ): CameraState {
   const target = focusNodeId ? layout.nodeMap.get(focusNodeId) : layout.nodes[0];
 
-  if (layout.mode === 'sero') {
-    // Fit the full vertical 9:16 monolith width cleanly inside both 4K Sero displays and narrow 390px portrait screens
+  if (layout.mode === 'sero' || layout.mode === 'phone') {
+    // Fit the full vertical monolith width cleanly inside both 4K Sero displays and narrow portrait phone screens
     const fitWidthZoom = (viewportW * 0.94) / layout.width;
     const zoom =
       viewportW >= 1024
         ? Math.min(0.86, (viewportH * 0.54) / 560)
-        : Math.min(0.95, Math.max(0.36, fitWidthZoom));
+        : Math.min(1.0, Math.max(0.36, fitWidthZoom));
     return clampCamera(
       {
         x: layout.width / 2,

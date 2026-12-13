@@ -106,13 +106,23 @@ export function CanvasHud({
   const expandedStrands = THREADS.filter((t) => t.group === 'expanded');
   const realityActive = activeThreadId === 'reality-hyperreality';
 
+  const isPhone = displayMode === 'phone';
+  const topBtnClass = isPhone
+    ? 'inline-flex items-center gap-1 px-2 py-1 min-h-[28px] text-[11px] font-medium border transition-colors whitespace-nowrap cursor-pointer'
+    : 'inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 min-h-[30px] sm:min-h-[36px] text-[11px] sm:text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer';
+  const topIconClass = isPhone ? 'w-3 h-3 shrink-0' : 'w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0';
+
   return (
     <>
       {/* Top Floating Quiet Search, All-Strands Toggle, Philosophical Nucleus & 12-Strand Compass Rail */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-start justify-between gap-2.5 pt-9 md:pt-0">
+      <div
+        className={`pointer-events-none absolute z-20 flex flex-wrap items-start justify-between ${
+          isPhone ? 'top-2.5 left-2.5 right-2.5 gap-1.5' : 'top-2.5 left-2.5 right-2.5 sm:top-3.5 sm:left-3.5 sm:right-3.5 gap-1.5 sm:gap-2.5'
+        }`}
+      >
         {/* Left: Compact Search + All Strands Toggle + Philosophical Nucleus + 12-Strand Compass */}
-        <div className="pointer-events-auto flex flex-col gap-2 max-w-full">
-          <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="pointer-events-auto flex flex-col gap-1.5 sm:gap-2 max-w-full">
+          <div className={`flex items-center flex-wrap ${isPhone ? 'gap-1' : 'gap-1 sm:gap-1.5'}`}>
             {!searchOpen ? (
               <button
                 type="button"
@@ -121,14 +131,14 @@ export function CanvasHud({
                   setSearchOpen(true);
                 }}
                 aria-label="Search theorists, works, or concepts"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap"
+                className={topBtnClass}
                 style={{
                   backgroundColor: palette.surfaceBg,
                   borderColor: palette.border,
                   color: palette.textPrimary,
                 }}
               >
-                <Search className="w-3.5 h-3.5" style={{ color: palette.textMuted }} aria-hidden="true" />
+                <Search className={topIconClass} style={{ color: palette.textMuted }} aria-hidden="true" />
                 <span>Search</span>
               </button>
             ) : (
@@ -154,7 +164,9 @@ export function CanvasHud({
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Plato, bell hooks, Baudrillard..."
-                  className="w-44 sm:w-56 px-2 py-1.5 min-h-[36px] text-xs bg-transparent focus:outline-none"
+                  className={`w-40 sm:w-56 px-2 py-1 text-xs bg-transparent focus:outline-none ${
+                    isPhone ? 'min-h-[28px]' : 'min-h-[30px] sm:min-h-[36px]'
+                  }`}
                   style={{ color: palette.textPrimary }}
                 />
                 <button
@@ -164,7 +176,7 @@ export function CanvasHud({
                     setSearchOpen(false);
                   }}
                   aria-label="Close search"
-                  className="p-2 cursor-pointer"
+                  className="p-1.5 sm:p-2 cursor-pointer"
                   style={{ color: palette.textMuted }}
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -186,7 +198,7 @@ export function CanvasHud({
                   ? 'Philosophical Nucleus and all 12 strands illuminated — click again to turn all off'
                   : 'Illuminate the Philosophical Nucleus and all 12 conceptual strands simultaneously'
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer"
+              className={topBtnClass}
               style={{
                 backgroundColor: allLit ? palette.surfaceElevatedBg : palette.surfaceBg,
                 borderColor: allLit ? palette.accent : palette.border,
@@ -198,7 +210,7 @@ export function CanvasHud({
               }}
             >
               <Layers
-                className="w-3.5 h-3.5 shrink-0"
+                className={topIconClass}
                 style={{ color: allLit ? palette.accent : palette.textMuted }}
                 aria-hidden="true"
               />
@@ -221,7 +233,7 @@ export function CanvasHud({
                   ? 'The Philosophical Nucleus illuminated — click again to turn off'
                   : 'Illuminate The Philosophical Nucleus: Reality, Truth & Existence'
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer"
+              className={topBtnClass}
               style={{
                 backgroundColor: realityActive ? palette.surfaceElevatedBg : palette.surfaceBg,
                 borderColor: realityActive
@@ -232,7 +244,7 @@ export function CanvasHud({
             >
               <span
                 aria-hidden="true"
-                className="w-2.5 h-[2px] shrink-0"
+                className="w-2 sm:w-2.5 h-[2px] shrink-0"
                 style={{ backgroundColor: palette.threadColors['reality-hyperreality'] }}
               />
               <span>Nucleus</span>
@@ -247,7 +259,7 @@ export function CanvasHud({
               }}
               data-testid="strand-picker-toggle"
               aria-expanded={strandsOpen}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer"
+              className={topBtnClass}
               style={{
                 backgroundColor:
                   activeThreadDef && !realityActive
@@ -262,15 +274,15 @@ export function CanvasHud({
               {activeThreadDef ? (
                 <span
                   aria-hidden="true"
-                  className="w-2.5 h-[2px] shrink-0"
+                  className="w-2 sm:w-2.5 h-[2px] shrink-0"
                   style={{ backgroundColor: palette.threadColors[activeThreadDef.id] }}
                 />
               ) : (
-                <Compass className="w-3.5 h-3.5 shrink-0" style={{ color: palette.textMuted }} aria-hidden="true" />
+                <Compass className={topIconClass} style={{ color: palette.textMuted }} aria-hidden="true" />
               )}
               <span>{activeThreadDef ? activeThreadDef.shortName : '12 Strands'}</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${strandsOpen ? 'rotate-180' : ''}`}
+                className={`${topIconClass} transition-transform ${strandsOpen ? 'rotate-180' : ''}`}
                 style={{ color: palette.textMuted }}
                 aria-hidden="true"
               />
@@ -287,7 +299,7 @@ export function CanvasHud({
                   ? 'Hide thicker colored strand ribbons and show only fine animated influence lines'
                   : 'Show colored strand ribbons threading through philosophers'
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer"
+              className={topBtnClass}
               style={{
                 backgroundColor: showStrandRibbons ? palette.surfaceBg : palette.surfaceElevatedBg,
                 borderColor: showStrandRibbons ? palette.border : palette.accent,
@@ -295,11 +307,18 @@ export function CanvasHud({
               }}
             >
               {showStrandRibbons ? (
-                <Eye className="w-3.5 h-3.5 shrink-0" style={{ color: palette.textMuted }} aria-hidden="true" />
+                <Eye className={topIconClass} style={{ color: palette.textMuted }} aria-hidden="true" />
               ) : (
-                <EyeOff className="w-3.5 h-3.5 shrink-0" style={{ color: palette.accent }} aria-hidden="true" />
+                <EyeOff className={topIconClass} style={{ color: palette.accent }} aria-hidden="true" />
               )}
-              <span>{showStrandRibbons ? 'Strand Lines' : 'Fine Lines Only'}</span>
+              <span className={isPhone ? 'inline' : 'hidden sm:inline'}>
+                {showStrandRibbons ? (isPhone ? 'Lines' : 'Strand Lines') : isPhone ? 'Fine' : 'Fine Lines Only'}
+              </span>
+              {!isPhone && (
+                <span className="sm:hidden">
+                  {showStrandRibbons ? 'Lines' : 'Fine'}
+                </span>
+              )}
             </button>
           </div>
 
@@ -307,7 +326,7 @@ export function CanvasHud({
           {strandsOpen && (
             <div
               data-testid="strand-picker-popover"
-              className="w-[min(90vw,580px)] border p-4 shadow-2xl space-y-3"
+              className="w-[min(92vw,580px)] max-h-[62vh] overflow-y-auto archival-scroll border p-3.5 sm:p-4 shadow-2xl space-y-3"
               style={{
                 backgroundColor: palette.surfaceBg,
                 borderColor: palette.borderStrong,
@@ -568,30 +587,42 @@ export function CanvasHud({
               onClick={() => onZoom(-0.22)}
               aria-label="Zoom out canvas"
               title="Zoom out smoothly (or pinch / Ctrl+Scroll)"
-              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center cursor-pointer"
+              className={
+                isPhone
+                  ? 'p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center cursor-pointer'
+                  : 'p-1.5 sm:p-2 min-w-[30px] min-h-[30px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center cursor-pointer'
+              }
               style={{ color: palette.textSecondary }}
             >
-              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+              <Minus className={topIconClass} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={onFitAll}
               aria-label="Fit entire timeline"
               title="Fit entire observatory"
-              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center border-x cursor-pointer"
+              className={
+                isPhone
+                  ? 'p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center border-x cursor-pointer'
+                  : 'p-1.5 sm:p-2 min-w-[30px] min-h-[30px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center border-x cursor-pointer'
+              }
               style={{ color: palette.textSecondary, borderColor: palette.border }}
             >
-              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <Maximize2 className={topIconClass} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onZoom(0.22)}
               aria-label="Zoom in canvas"
               title="Zoom in smoothly (or pinch / Ctrl+Scroll)"
-              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center cursor-pointer"
+              className={
+                isPhone
+                  ? 'p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center cursor-pointer'
+                  : 'p-1.5 sm:p-2 min-w-[30px] min-h-[30px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center cursor-pointer'
+              }
               style={{ color: palette.textSecondary }}
             >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <Plus className={topIconClass} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -599,9 +630,9 @@ export function CanvasHud({
 
       {/* Bottom Sleek Floating Museum Focus Dock (strictly contained in canvas pane) */}
       <div
-        className={`pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 z-20 flex flex-col items-center gap-2 ${
-          dossierOpen ? 'hidden md:flex' : 'flex'
-        }`}
+        className={`pointer-events-none absolute z-20 flex flex-col items-center gap-2 ${
+          isPhone ? 'bottom-2.5 left-2.5 right-2.5' : 'bottom-2.5 left-2.5 right-2.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5'
+        } ${dossierOpen ? 'hidden md:flex' : 'flex'}`}
       >
         {/* Purposeful Chromatic Key shown only in Colourful mode when full canvas is open */}
         {themeMode === 'colourful' && !dossierOpen && (
@@ -643,11 +674,17 @@ export function CanvasHud({
 
         <div
           data-testid="canvas-focus-dock"
-          className={`pointer-events-auto w-full border px-3.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+          className={`pointer-events-auto w-full border flex flex-col sm:flex-row sm:items-center justify-between ${
+            isPhone
+              ? 'px-3 py-2 gap-1.5'
+              : 'px-3 py-2 sm:px-4 sm:py-2.5 gap-2 sm:gap-2.5'
+          } ${
             dossierOpen
               ? 'max-w-full'
               : displayMode === 'sero'
               ? 'max-w-[960px]'
+              : displayMode === 'phone'
+              ? 'max-w-[780px]'
               : 'max-w-[1120px]'
           }`}
           style={{
@@ -664,7 +701,9 @@ export function CanvasHud({
                 style={{ backgroundColor: primaryColor }}
               />
               <h1
-                className="font-serif text-lg sm:text-xl font-semibold leading-none truncate"
+                className={`font-serif font-semibold leading-none truncate ${
+                  isPhone ? 'text-base sm:text-lg' : 'text-base sm:text-xl'
+                }`}
                 style={{ color: palette.textPrimary }}
               >
                 {selectedTheorist.name}
@@ -687,7 +726,7 @@ export function CanvasHud({
 
             {!dossierOpen && (
               <p className="mt-1 text-xs truncate" style={{ color: palette.textSecondary }}>
-                <em className="font-serif text-[14px]" style={{ color: palette.textPrimary }}>
+                <em className="font-serif text-[13px] sm:text-[14px]" style={{ color: palette.textPrimary }}>
                   {selectedTheorist.majorWorks.map((w) => w.title).join(' · ')}
                 </em>
                 <span aria-hidden="true" className="hidden lg:inline mx-2 opacity-40">
@@ -708,13 +747,17 @@ export function CanvasHud({
                   type="button"
                   onClick={() => onOpenDossier('overview')}
                   data-testid="open-dossier-button"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2"
+                  className={`inline-flex items-center gap-1.5 font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 ${
+                    isPhone
+                      ? 'px-2.5 py-1 min-h-[30px] text-[11px]'
+                      : 'px-2.5 py-1 sm:px-3 sm:py-1.5 min-h-[30px] sm:min-h-[36px] text-[11px] sm:text-xs'
+                  }`}
                   style={{
                     backgroundColor: palette.primaryButtonBg,
                     color: palette.primaryButtonText,
                   }}
                 >
-                  <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <BookOpen className={topIconClass} aria-hidden="true" />
                   <span>Read Monograph</span>
                 </button>
 
@@ -723,15 +766,19 @@ export function CanvasHud({
                   onClick={() => onOpenDossier('lineage')}
                   data-testid="open-compare-button"
                   title="Compare this theorist side-by-side with another"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer"
+                  className={`inline-flex items-center gap-1 font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                    isPhone
+                      ? 'px-2 py-1 min-h-[30px] text-[11px]'
+                      : 'hidden sm:inline-flex px-2.5 py-1.5 min-h-[36px] text-xs'
+                  }`}
                   style={{
                     borderColor: palette.borderStrong,
                     color: palette.textPrimary,
                     backgroundColor: palette.surfaceElevatedBg,
                   }}
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Compare</span>
+                  <ArrowLeftRight className={topIconClass} aria-hidden="true" />
+                  <span className={isPhone ? 'hidden sm:inline' : ''}>Compare</span>
                 </button>
               </>
             ) : (
@@ -756,7 +803,12 @@ export function CanvasHud({
                 type="button"
                 onClick={onToggleTour}
                 aria-pressed={isTouring}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer"
+                aria-label={isTouring ? 'Pause living tour' : 'Start living tour'}
+                className={`inline-flex items-center gap-1 font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                  isPhone
+                    ? 'px-2 py-1 min-h-[30px] text-[11px]'
+                    : 'px-2 py-1 sm:px-2.5 sm:py-1.5 min-h-[30px] sm:min-h-[36px] text-[11px] sm:text-xs'
+                }`}
                 style={{
                   borderColor: isTouring ? primaryColor : palette.borderStrong,
                   backgroundColor: isTouring ? `${primaryColor}22` : 'transparent',
@@ -765,12 +817,12 @@ export function CanvasHud({
               >
                 {isTouring ? (
                   <>
-                    <Pause className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <Pause className={topIconClass} aria-hidden="true" />
                     <span className="hidden md:inline">Pause</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <Play className={topIconClass} aria-hidden="true" />
                     <span className="hidden md:inline">Tour</span>
                   </>
                 )}
@@ -782,13 +834,17 @@ export function CanvasHud({
                 type="button"
                 onClick={() => onStepTheorist(-1)}
                 aria-label="Previous theorist"
-                className="p-1.5 min-w-[32px] min-h-[34px] flex items-center justify-center cursor-pointer"
+                className={
+                  isPhone
+                    ? 'p-1 min-w-[28px] min-h-[28px] flex items-center justify-center cursor-pointer'
+                    : 'p-1 sm:p-1.5 min-w-[28px] sm:min-w-[32px] min-h-[28px] sm:min-h-[34px] flex items-center justify-center cursor-pointer'
+                }
                 style={{ color: palette.textPrimary }}
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <span
-                className="px-1.5 font-mono text-[11px] tabular-nums"
+                className="px-1.5 font-mono text-[10.5px] sm:text-[11px] tabular-nums"
                 style={{ color: palette.textMuted }}
               >
                 {selectedIndex}/{THEORISTS.length}
@@ -797,7 +853,11 @@ export function CanvasHud({
                 type="button"
                 onClick={() => onStepTheorist(1)}
                 aria-label="Next theorist"
-                className="p-1.5 min-w-[32px] min-h-[34px] flex items-center justify-center cursor-pointer"
+                className={
+                  isPhone
+                    ? 'p-1 min-w-[28px] min-h-[28px] flex items-center justify-center cursor-pointer'
+                    : 'p-1 sm:p-1.5 min-w-[28px] sm:min-w-[32px] min-h-[28px] sm:min-h-[34px] flex items-center justify-center cursor-pointer'
+                }
                 style={{ color: palette.textPrimary }}
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />

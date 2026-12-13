@@ -8,7 +8,9 @@ import {
   findNodeAtWorldPoint,
   getDefaultCamera,
   getEdgeCurve,
+  getMaxZoomForMode,
   getRegularNodeBoxes,
+  pinchCameraStep,
   sampleCubicBezier,
   screenToWorld,
   zoomCameraAroundPoint,
@@ -28,6 +30,24 @@ test('Sero vertical layout orders Plato near top, Contemporary near bottom, and 
   assert.ok(plato.y < baudrillard.y);
   assert.ok(baudrillard.y < hooks.y);
   assert.ok(hooks.y < chalmers.y);
+  assert.ok(layout.height > layout.width * 2);
+});
+
+test('Phone vertical layout preserves Sero monolith order with refined narrow-viewport proportions', () => {
+  const layout = computeWorldLayout(THEORISTS, ERAS, 'phone');
+  assert.equal(layout.nodes.length, 71);
+  assert.equal(layout.eraMarkers.length, 7);
+  assert.equal(layout.threadLaneOffsets['reality-hyperreality'], layout.width / 2);
+
+  const plato = layout.nodeMap.get('plato')!;
+  const baudrillard = layout.nodeMap.get('baudrillard')!;
+  const hooks = layout.nodeMap.get('hooks')!;
+  const chalmers = layout.nodeMap.get('chalmers')!;
+
+  assert.ok(plato.y < baudrillard.y);
+  assert.ok(baudrillard.y < hooks.y);
+  assert.ok(hooks.y < chalmers.y);
+  assert.ok(layout.width < 980);
   assert.ok(layout.height > layout.width * 2);
 });
 
@@ -109,8 +129,8 @@ test('zoomCameraAroundPoint keeps the exact world point beneath the cursor stati
   assert.ok(Math.abs(worldAfterOut.y - worldBefore.y) < 0.01);
 });
 
-test('central Philosophical Nucleus sanctuary remains unobstructed by theorist nodes in both display modes', () => {
-  for (const mode of ['sero', 'regular'] as const) {
+test('central Philosophical Nucleus sanctuary remains unobstructed by theorist nodes in all display modes', () => {
+  for (const mode of ['sero', 'regular', 'phone'] as const) {
     const layout = computeWorldLayout(THEORISTS, ERAS, mode);
     const cx = layout.width / 2;
     const cy = layout.height / 2;
@@ -125,7 +145,7 @@ test('central Philosophical Nucleus sanctuary remains unobstructed by theorist n
 });
 
 test('buildThreadedStrandPath weaves every strand through its belonging philosophers and anchors the Nucleus at canvas center', () => {
-  for (const mode of ['sero', 'regular'] as const) {
+  for (const mode of ['sero', 'regular', 'phone'] as const) {
     const layout = computeWorldLayout(THEORISTS, ERAS, mode);
     THREADS.forEach((thread, idx) => {
       const geom = buildThreadedStrandPath(thread.id, layout, idx);
@@ -204,4 +224,68 @@ test('Regular Screen layout guarantees zero overlapping thinker names, sigils, o
     }
   }
 });
+
+test('pinchCameraStep supports multi-touch pinch-zoom, simultaneous pan, and Phone max-zoom clamping', () => {
+  const layout = computeWorldLayout(THEORISTS, ERAS, 'phone');
+  const viewportW = 390;
+  const viewportH = 740;
+  const startCam = { x: layout.width / 2, y: layout.height / 2, zoom: 0.75 };
+
+  // Pure spread (pinch out) keeps midpoint world coordinate fixed
+  const prevMidX = 195;
+  const prevMidY = 360;
+  const worldBefore = screenToWorld(prevMidX, prevMidY, viewportW, viewportH, startCam);
+  const pinchedOut = pinchCameraStep(
+    startCam,
+    100,
+    180,
+    prevMidX,
+    prevMidY,
+    prevMidX,
+    prevMidY,
+    viewportW,
+    viewportH,
+    layout
+  );
+  const worldAfterZoom = screenToWorld(prevMidX, prevMidY, viewportW, viewportH, pinchedOut);
+  assert.ok(pinchedOut.zoom > startCam.zoom);
+  assert.ok(Math.abs(worldAfterZoom.x - worldBefore.x) < 0.01);
+  assert.ok(Math.abs(worldAfterZoom.y - worldBefore.y) < 0.01);
+
+  // Simultaneous pinch + two-finger pan moves anchored world point to the new finger midpoint
+  const currMidX = 240;
+  const currMidY = 415;
+  const pinchedAndPanned = pinchCameraStep(
+    startCam,
+    120,
+    160,
+    prevMidX,
+    prevMidY,
+    currMidX,
+    currMidY,
+    viewportW,
+    viewportH,
+    layout
+  );
+  const worldAtNewMid = screenToWorld(currMidX, currMidY, viewportW, viewportH, pinchedAndPanned);
+  assert.ok(Math.abs(worldAtNewMid.x - worldBefore.x) < 0.01);
+  assert.ok(Math.abs(worldAtNewMid.y - worldBefore.y) < 0.01);
+
+  // Phone mode supports zooming deeper up to 2.1x and clamps beyond it
+  assert.equal(getMaxZoomForMode('phone'), 2.1);
+  const overZoomed = pinchCameraStep(
+    { x: layout.width / 2, y: layout.height / 2, zoom: 1.9 },
+    100,
+    300,
+    prevMidX,
+    prevMidY,
+    prevMidX,
+    prevMidY,
+    viewportW,
+    viewportH,
+    layout
+  );
+  assert.equal(overZoomed.zoom, 2.1);
+});
+
 

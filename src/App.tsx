@@ -54,11 +54,11 @@ function getInitialDisplayMode(): DisplayMode {
   if (typeof window === 'undefined') return 'sero';
   try {
     const saved = window.localStorage.getItem(STORAGE_MODE_KEY);
-    if (saved === 'regular' || saved === 'sero') return saved;
+    if (saved === 'regular' || saved === 'sero' || saved === 'phone') return saved;
   } catch {
     // Ignore storage restrictions
   }
-  return 'sero';
+  return window.innerWidth < 768 ? 'phone' : 'sero';
 }
 
 function getInitialThemeMode(): ThemeMode {
@@ -264,10 +264,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleStepTheorist, activeMenu, dossierOpen]);
 
-  const handleToggleDisplayMode = useCallback(() => {
+  const handleSelectDisplayMode = useCallback((mode: DisplayMode) => {
     setIsTouring(false);
     setCommand(null);
-    setDisplayMode((prev) => (prev === 'sero' ? 'regular' : 'sero'));
+    setDisplayMode(mode);
   }, []);
 
   const handleCycleThemeMode = useCallback(() => {
@@ -325,7 +325,7 @@ export default function App() {
           setActiveMenu(menu);
         }}
         displayMode={displayMode}
-        onToggleDisplayMode={handleToggleDisplayMode}
+        onSelectDisplayMode={handleSelectDisplayMode}
         themeMode={themeMode}
         onCycleThemeMode={handleCycleThemeMode}
       />
@@ -460,7 +460,7 @@ export default function App() {
             data-testid="docked-monograph-panel"
             data-width-pct={dossierWidthPct.toFixed(1)}
             aria-label={`${selectedTheorist.name} scholarly monograph`}
-            className={`fixed inset-0 top-14 z-30 w-full md:static md:inset-auto md:z-20 md:w-[var(--dossier-width)] h-full shrink-0 flex flex-col ${
+            className={`absolute inset-0 z-30 w-full md:static md:inset-auto md:z-20 md:w-[var(--dossier-width)] h-full shrink-0 flex flex-col ${
               isResizingPanel ? '' : 'transition-[width] duration-300'
             }`}
             style={
