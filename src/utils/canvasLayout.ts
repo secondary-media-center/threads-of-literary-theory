@@ -154,7 +154,7 @@ export function computeWorldLayout(
       threadLaneOffsets[th] = centerX + (i - 6) * laneSpread;
     });
 
-    let cursorY = isPhone ? 540 : 590;
+    let cursorY = isPhone ? 564 : 614;
     const eraGap = isPhone ? 116 : 112;
     const itemStepY = isPhone ? 136 : 128;
     const sidePad = isPhone ? 175 : 235;
@@ -218,7 +218,7 @@ export function computeWorldLayout(
   const ERA_HEADER_SAFE_TOP = 142;
   const BOTTOM_SAFE_MAX = height - 48;
 
-  let cursorX = 620;
+  let cursorX = 660;
   const eraGap = 230;
   const baseStepX = 204;
   // 4-tier rhythmic vertical alternation keeps adjacent thinkers well-separated like notes on a staff
@@ -395,13 +395,16 @@ export function sampleCubicBezier(curve: CubicCurve, t: number): { x: number; y:
 export interface ThreadedStrandGeometry {
   threadId: ThreadId;
   pathD: string;
+  origin: { x: number; y: number };
+  gate: { x: number; y: number };
   anchors: Array<{ id: string; x: number; y: number }>;
 }
 
 /**
- * Builds a smooth calligraphic ribbon path that physically threads through every philosopher node
- * belonging to `threadId` in chronological order, weaving through the central Philosophical Nucleus
- * when appropriate so no lit strand ever floats disconnected from real thinkers.
+ * Builds a continuous calligraphic ribbon path for every conceptual strand:
+ * originating directly from the Nucleus Loom beneath the top cloud, spreading through its
+ * labeled Lane Gate above/beside Era I, gliding along its lane meridian until its first
+ * thinker enters history, and physically threading through every belonging philosopher.
  */
 export function buildThreadedStrandPath(
   threadId: ThreadId,
@@ -410,36 +413,62 @@ export function buildThreadedStrandPath(
 ): ThreadedStrandGeometry {
   const isCentral = threadId === 'reality-hyperreality';
   const isVertical = layout.mode === 'sero' || layout.mode === 'phone';
+  const isPhone = layout.mode === 'phone';
   const belonging = layout.nodes
     .filter((n) => n.theorist.threads.includes(threadId))
     .sort((a, b) => (isVertical ? a.y - b.y : a.x - b.x));
 
   const anchors = belonging.map((n) => ({ id: n.id, x: n.x, y: n.y }));
 
-  if (belonging.length === 0) {
-    return { threadId, pathD: '', anchors };
-  }
-
   const nucleusX = layout.nucleusCenter.x;
   const nucleusY = layout.nucleusCenter.y;
-  const isPhone = layout.mode === 'phone';
   const coreR = isVertical ? (isPhone ? 96 : 116) : 104;
+  const orderIdx = Math.max(0, THREAD_LANE_ORDER.indexOf(threadId));
+  const lanePos = layout.threadLaneOffsets[threadId];
 
-  // Build ordered waypoints: for the Philosophical Nucleus spine, originate cleanly below the Nucleus cloud & title
-  const waypoints: Array<{ x: number; y: number }> = [];
-  if (isCentral) {
-    waypoints.push(
-      isVertical
-        ? { x: nucleusX, y: nucleusY + coreR + 98 }
-        : { x: nucleusX + coreR + 72, y: nucleusY }
-    );
+  const origin = isVertical
+    ? {
+        x: nucleusX + (orderIdx - 6) * (isPhone ? 12 : 16),
+        y: nucleusY + coreR + 96,
+      }
+    : {
+        x: nucleusX + coreR + 72,
+        y: nucleusY + (orderIdx - 6) * 14,
+      };
+
+  const gate = isVertical
+    ? {
+        x: lanePos,
+        y: nucleusY + coreR + (isPhone ? 172 : 178),
+      }
+    : {
+        x: nucleusX + 250,
+        y: lanePos,
+      };
+
+  if (belonging.length === 0) {
+    return { threadId, pathD: '', origin, gate, anchors };
   }
+
+  const first = belonging[0];
+  const waypoints: Array<{ x: number; y: number; lockLane?: boolean }> = [
+    { ...origin, lockLane: true },
+    { ...gate, lockLane: true },
+  ];
+
+  // If a strand's first philosopher appears in a later era, guide the ribbon cleanly along its
+  // lane meridian before sweeping smoothly into that philosopher so no diagonal lines cut across Era I.
+  if (isVertical && first.y - gate.y > 260) {
+    waypoints.push({ x: gate.x, y: first.y - 140, lockLane: true });
+  } else if (!isVertical && first.x - gate.x > 300) {
+    waypoints.push({ x: first.x - 160, y: gate.y, lockLane: true });
+  }
+
   for (const node of belonging) {
     waypoints.push({ x: node.x, y: node.y });
   }
 
-  // Slight deterministic lateral separation so multiple strands passing between the same pair of thinkers
-  // bow apart gracefully like silk harp strings rather than stacking identically on top of each other.
+  // Slight deterministic lateral separation between thinkers so parallel strands bow gracefully like harp strings
   const lateralOffset = isCentral ? 0 : ((strandIndex % 7) - 3) * 8;
 
   const segments: string[] = [
@@ -449,13 +478,15 @@ export function buildThreadedStrandPath(
   for (let i = 0; i < waypoints.length - 1; i++) {
     const p0 = waypoints[i];
     const p1 = waypoints[i + 1];
+    const offset = p0.lockLane && p1.lockLane ? 0 : lateralOffset;
 
     if (isVertical) {
       const dy = p1.y - p0.y;
-      const pull = Math.min(220, Math.max(48, Math.abs(dy) * 0.44));
-      const cx1 = p0.x + lateralOffset;
+      const pull =
+        i === 0 ? Math.max(32, Math.abs(dy) * 0.48) : Math.min(220, Math.max(48, Math.abs(dy) * 0.44));
+      const cx1 = p0.x + (p0.lockLane ? 0 : offset);
       const cy1 = p0.y + pull;
-      const cx2 = p1.x + lateralOffset;
+      const cx2 = p1.x + (p1.lockLane ? 0 : offset);
       const cy2 = p1.y - pull;
       segments.push(
         `C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${p1.x.toFixed(
@@ -464,11 +495,12 @@ export function buildThreadedStrandPath(
       );
     } else {
       const dx = p1.x - p0.x;
-      const pull = Math.min(240, Math.max(52, Math.abs(dx) * 0.44));
+      const pull =
+        i === 0 ? Math.max(32, Math.abs(dx) * 0.48) : Math.min(240, Math.max(52, Math.abs(dx) * 0.44));
       const cx1 = p0.x + pull;
-      const cy1 = p0.y + lateralOffset;
+      const cy1 = p0.y + (p0.lockLane ? 0 : offset);
       const cx2 = p1.x - pull;
-      const cy2 = p1.y + lateralOffset;
+      const cy2 = p1.y + (p1.lockLane ? 0 : offset);
       segments.push(
         `C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${p1.x.toFixed(
           1
@@ -480,6 +512,8 @@ export function buildThreadedStrandPath(
   return {
     threadId,
     pathD: segments.join(' '),
+    origin,
+    gate,
     anchors,
   };
 }

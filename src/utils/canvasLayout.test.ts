@@ -156,15 +156,11 @@ test('Philosophical Nucleus circular cloud sits cleanly above the title and upst
   }
 });
 
-test('buildThreadedStrandPath weaves every strand through its belonging philosophers and originates the Reality spine cleanly downstream of the Nucleus cloud', () => {
+test('buildThreadedStrandPath weaves all 13 strands continuously from the Nucleus origin through their lane gates and belonging philosophers', () => {
   for (const mode of ['sero', 'regular', 'phone'] as const) {
     const layout = computeWorldLayout(THEORISTS, ERAS, mode);
     const isVertical = mode === 'sero' || mode === 'phone';
-    const isPhone = mode === 'phone';
-    const coreR = isVertical ? (isPhone ? 96 : 116) : 104;
-    const expectedOrigin = isVertical
-      ? `${layout.nucleusCenter.x.toFixed(1)} ${(layout.nucleusCenter.y + coreR + 98).toFixed(1)}`
-      : `${(layout.nucleusCenter.x + coreR + 72).toFixed(1)} ${layout.nucleusCenter.y.toFixed(1)}`;
+    const firstEraPos = layout.eraMarkers[0].axisPos;
 
     THREADS.forEach((thread, idx) => {
       const geom = buildThreadedStrandPath(thread.id, layout, idx);
@@ -175,21 +171,31 @@ test('buildThreadedStrandPath weaves every strand through its belonging philosop
         expectedMembers.length,
         `Strand ${thread.id} in ${mode} should anchor ${expectedMembers.length} philosophers`
       );
-      assert.ok(geom.pathD.startsWith('M '), `Strand ${thread.id} path should start with M`);
-      assert.ok(geom.pathD.includes('C '), `Strand ${thread.id} path should contain smooth cubic Bezier segments`);
+      assert.ok(
+        geom.pathD.startsWith(`M ${geom.origin.x.toFixed(1)} ${geom.origin.y.toFixed(1)}`),
+        `Strand ${thread.id} in ${mode} must originate at the Nucleus Loom`
+      );
+      assert.ok(
+        geom.pathD.includes(`${geom.gate.x.toFixed(1)} ${geom.gate.y.toFixed(1)}`),
+        `Strand ${thread.id} in ${mode} must pass continuously through its Lane Gate`
+      );
+      if (isVertical) {
+        assert.ok(
+          geom.gate.y < firstEraPos,
+          `Strand ${thread.id} gate in ${mode} must sit cleanly above Era I`
+        );
+      } else {
+        assert.ok(
+          geom.gate.x < firstEraPos,
+          `Strand ${thread.id} gate in ${mode} must sit cleanly left of Era I`
+        );
+      }
 
       // Verify exact philosopher coordinates are present in the SVG path
       for (const anchor of geom.anchors) {
         assert.ok(
           geom.pathD.includes(`${anchor.x.toFixed(1)} ${anchor.y.toFixed(1)}`),
           `Strand ${thread.id} in ${mode} must pass through ${anchor.id} (${anchor.x.toFixed(1)}, ${anchor.y.toFixed(1)})`
-        );
-      }
-
-      if (thread.id === 'reality-hyperreality') {
-        assert.ok(
-          geom.pathD.startsWith(`M ${expectedOrigin}`),
-          `Philosophical Nucleus spine must originate cleanly downstream of the Nucleus title in ${mode}`
         );
       }
     });

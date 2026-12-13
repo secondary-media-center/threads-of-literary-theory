@@ -6,6 +6,7 @@ import type {
   EraId,
   NucleusDomainId,
   ThemeMode,
+  ThreadId,
   ThreadIllumination,
 } from '../types/theory';
 import {
@@ -49,6 +50,7 @@ interface LivingTheoryCanvasProps {
   dossierOpen: boolean;
   command: CanvasCommand | null;
   onSelectTheorist: (id: string, openDossier?: boolean) => void;
+  onToggleThread?: (threadId: ThreadId) => void;
   onToggleNucleusCenter?: () => void;
   onToggleNucleusDomain?: (domainId: NucleusDomainId) => void;
   onUserInteract: () => void;
@@ -63,6 +65,22 @@ const NUCLEUS_RING_ITEMS: ReadonlyArray<{ id: NucleusDomainId; label: string }> 
   { id: 'hyperreality', label: 'HYPERREALITY' },
 ];
 
+const STRAND_GATE_SHORT_LABELS: Record<ThreadId, string> = {
+  mimesis: 'MIMESIS',
+  'form-sign': 'SIGN',
+  'power-history': 'POWER',
+  'psyche-subject': 'PSYCHE',
+  'reader-play': 'READER',
+  'body-media': 'MEDIA',
+  'reality-hyperreality': 'REALITY',
+  'gender-identity': 'GENDER',
+  'race-empire': 'RACE',
+  'nature-ecology': 'ECOLOGY',
+  'ethics-value': 'ETHICS',
+  'aesthetics-sublime': 'SUBLIME',
+  'world-translation': 'WORLD',
+};
+
 export function LivingTheoryCanvas({
   displayMode,
   themeMode,
@@ -75,6 +93,7 @@ export function LivingTheoryCanvas({
   dossierOpen,
   command,
   onSelectTheorist,
+  onToggleThread,
   onToggleNucleusCenter,
   onToggleNucleusDomain,
   onUserInteract,
@@ -510,8 +529,13 @@ export function LivingTheoryCanvas({
         const geom = buildThreadedStrandPath(th.id, layout, idx);
         return {
           id: th.id,
+          name: th.name,
+          shortLabel: STRAND_GATE_SHORT_LABELS[th.id],
+          laneIdx: Math.max(0, THREAD_LANE_ORDER.indexOf(th.id)),
           color: palette.threadColors[th.id],
           d: geom.pathD,
+          origin: geom.origin,
+          gate: geom.gate,
           anchors: geom.anchors,
         };
       }),
@@ -892,6 +916,15 @@ export function LivingTheoryCanvas({
                   strokeOpacity={effectiveOpacity}
                   strokeLinecap="round"
                 />
+                {/* Origin anchor bead where this strand physically emerges from beneath the Nucleus */}
+                <circle
+                  aria-hidden="true"
+                  cx={sp.origin.x}
+                  cy={sp.origin.y}
+                  r={isSingleFocused ? 2.8 : 2}
+                  fill={sp.color}
+                  fillOpacity={Math.min(0.95, effectiveOpacity + 0.25)}
+                />
                 {/* Luminous collar anchors showing every philosopher physically threaded by this strand */}
                 {isSingleFocused &&
                   !activeDomainDef &&
@@ -912,7 +945,93 @@ export function LivingTheoryCanvas({
             );
           })}
 
-        {/* 1B. The Philosophical Nucleus Circular Cloud Crown & Flowing Strands */}
+        {/* 1A. Interactive Strand Origin Gates (where every colored strand spreads cleanly into its lane) */}
+        {threadedStrands.map((sp) => {
+          const isSingleFocused = activeThreadId === sp.id && !activeDomainDef;
+          const threadsOff = threadIllumination.kind === 'off';
+          const isLit =
+            isSingleFocused ||
+            (!activeDomainDef && threadIllumination.kind === 'all') ||
+            (!activeDomainDef && !threadsOff && activeThreadId === null);
+          const gateOpacity = activeDomainDef
+            ? 0.22
+            : threadsOff
+              ? 0.42
+              : isSingleFocused
+                ? 1
+                : isLit
+                  ? 0.88
+                  : 0.26;
+          const labelYOffset = sp.laneIdx % 2 === 0 ? 17 : 31;
+
+          return (
+            <g
+              key={`strand-gate-${sp.id}`}
+              transform={`translate(${sp.gate.x}, ${sp.gate.y})`}
+              data-node-trigger="true"
+              data-testid={`strand-gate-${sp.id}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`${sp.name} strand — ${isSingleFocused ? 'turn off highlight' : 'illuminate strand'}`}
+              aria-pressed={isSingleFocused}
+              className="cursor-pointer focus:outline-none"
+              opacity={gateOpacity}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (suppressNodeClickRef.current) return;
+                onUserInteract();
+                onToggleThread?.(sp.id);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onUserInteract();
+                  onToggleThread?.(sp.id);
+                }
+              }}
+            >
+              <circle cx={0} cy={0} r={18} fill="transparent" />
+              {isSingleFocused && (
+                <circle
+                  cx={0}
+                  cy={0}
+                  r={8.5}
+                  fill={sp.color}
+                  fillOpacity={0.22}
+                  stroke={sp.color}
+                  strokeWidth={1.2}
+                  strokeOpacity={0.85}
+                />
+              )}
+              <circle
+                cx={0}
+                cy={0}
+                r={isSingleFocused ? 4.4 : 3.2}
+                fill={sp.color}
+                stroke={palette.textHaloStroke}
+                strokeWidth={1.4}
+              />
+              <text
+                x={isVerticalMode ? 0 : 10}
+                y={isVerticalMode ? labelYOffset : 3}
+                textAnchor={isVerticalMode ? 'middle' : 'start'}
+                fill={isSingleFocused ? palette.textPrimary : sp.color}
+                stroke={palette.textHaloStroke}
+                strokeWidth={4}
+                strokeLinejoin="round"
+                paintOrder="stroke"
+                fontSize={isPhoneMode ? 8 : 8.5}
+                fontWeight={isSingleFocused ? 600 : 500}
+                letterSpacing="1.1"
+                fontFamily="IBM Plex Mono, monospace"
+              >
+                {sp.shortLabel}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* 1B. The Philosophical Nucleus Circular Cloud Crown */}
         {(() => {
           const threadsOff = threadIllumination.kind === 'off';
           const realityColor = palette.threadColors['reality-hyperreality'];
@@ -922,7 +1041,6 @@ export function LivingTheoryCanvas({
             Boolean(activeDomainDef);
           const nucleusX = layout.nucleusCenter.x;
           const nucleusY = layout.nucleusCenter.y;
-          const outerStrands = THREAD_LANE_ORDER.filter((id) => id !== 'reality-hyperreality');
           const coreR = isVerticalMode ? (isPhoneMode ? 96 : 116) : 104;
 
           return (
@@ -933,92 +1051,6 @@ export function LivingTheoryCanvas({
                 transform={`translate(${nucleusX}, ${nucleusY})`}
                 opacity={threadsOff && !activeDomainDef ? 0.42 : 1}
               >
-                {/* 12 Luminous Conceptual Threads leading cleanly downwards (vertical) or rightwards (horizontal) into the main weave */}
-                {!threadsOff &&
-                  !activeDomainDef &&
-                  outerStrands.map((strandId, idx) => {
-                    const strandColor = palette.threadColors[strandId];
-                    const lane = layout.threadLaneOffsets[strandId];
-                    const isStrandFocused =
-                      realityFocused || activeThreadId === strandId;
-                    const conduitOpacity = isStrandFocused ? 0.72 : 0.34;
-
-                    if (isVerticalMode) {
-                      const spreadX = (idx - 5.5) * (isPhoneMode ? 12 : 16);
-                      const startY = coreR + 98;
-                      const targetDx = lane - nucleusX;
-                      const targetDy = coreR + 186;
-                      const midPull = 42;
-
-                      return (
-                        <g key={`conduit-${strandId}`} aria-hidden="true">
-                          <path
-                            d={`M ${spreadX.toFixed(1)} ${startY.toFixed(1)} C ${spreadX.toFixed(
-                              1
-                            )} ${(startY + midPull).toFixed(1)}, ${targetDx.toFixed(1)} ${(
-                              targetDy - midPull
-                            ).toFixed(1)}, ${targetDx.toFixed(1)} ${targetDy.toFixed(1)}`}
-                            fill="none"
-                            stroke={strandColor}
-                            strokeWidth={isStrandFocused ? 1.6 : 1.05}
-                            strokeOpacity={conduitOpacity}
-                            strokeDasharray="4 4"
-                          />
-                          <circle
-                            cx={spreadX}
-                            cy={startY}
-                            r={isStrandFocused ? 2.4 : 1.8}
-                            fill={strandColor}
-                            fillOpacity={isStrandFocused ? 0.85 : 0.45}
-                          />
-                          <circle
-                            cx={targetDx}
-                            cy={targetDy}
-                            r={isStrandFocused ? 3.4 : 2.3}
-                            fill={strandColor}
-                            fillOpacity={isStrandFocused ? 0.92 : 0.56}
-                          />
-                        </g>
-                      );
-                    }
-
-                    const spreadY = (idx - 5.5) * 14;
-                    const startX = coreR + 72;
-                    const targetDy = lane - nucleusY;
-                    const targetDx = 278;
-                    const midPull = 48;
-
-                    return (
-                      <g key={`conduit-${strandId}`} aria-hidden="true">
-                        <path
-                          d={`M ${startX.toFixed(1)} ${spreadY.toFixed(1)} C ${(
-                            startX + midPull
-                          ).toFixed(1)} ${spreadY.toFixed(1)}, ${(targetDx - midPull).toFixed(
-                            1
-                          )} ${targetDy.toFixed(1)}, ${targetDx.toFixed(1)} ${targetDy.toFixed(1)}`}
-                          fill="none"
-                          stroke={strandColor}
-                          strokeWidth={isStrandFocused ? 1.6 : 1.05}
-                          strokeOpacity={conduitOpacity}
-                          strokeDasharray="4 4"
-                        />
-                        <circle
-                          cx={startX}
-                          cy={spreadY}
-                          r={isStrandFocused ? 2.4 : 1.8}
-                          fill={strandColor}
-                          fillOpacity={isStrandFocused ? 0.85 : 0.45}
-                        />
-                        <circle
-                          cx={targetDx}
-                          cy={targetDy}
-                          r={isStrandFocused ? 3.4 : 2.3}
-                          fill={strandColor}
-                          fillOpacity={isStrandFocused ? 0.92 : 0.56}
-                        />
-                      </g>
-                    );
-                  })}
 
                 {/* Concentric Astrolabe Rings */}
                 <circle

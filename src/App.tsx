@@ -384,6 +384,7 @@ export default function App() {
             isTouring={isTouring}
             command={command}
             onSelectTheorist={handleSelectTheorist}
+            onToggleThread={handleToggleThread}
             onToggleNucleusCenter={handleToggleNucleusCenter}
             onToggleNucleusDomain={handleToggleNucleusDomain}
             onUserInteract={() => setIsTouring(false)}
