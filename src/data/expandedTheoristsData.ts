@@ -1249,4 +1249,611 @@ export const EXPANDED_THEORISTS: Theorist[] = [
       { fromId: 'hooks', relation: 'extends', note: 'Shares engaged, community-rooted pedagogy and love as a practice of freedom.' },
     ],
   },
+  {
+    id: 'rosenblatt',
+    catalogueNo: '64',
+    name: 'Louise Rosenblatt',
+    lifespan: '1904–2005',
+    sortYear: 1904,
+    origin: 'Atlantic City / New York',
+    eraId: 'critical-theory',
+    movement: 'Transactional Reader-Response Theory',
+    threads: ['reader-play', 'form-sign', 'ethics-value', 'aesthetics-sublime'],
+    coreQuestion:
+      'What happens when we stop treating a literary work as a static object on paper and see it as a living transaction between reader and text?',
+    philosophicalFoundation:
+      'Drawing on John Dewey and Arthur Bentley’s pragmatism alongside progressive democratic education, Rosenblatt rejects the sharp split between subjective reader and objective text: meaning emerges only in a situated, two-way "transaction" shaped by the reader’s lived experience and cultural moment.',
+    literaryTheory:
+      'Decades before Constance School reception theory, Rosenblatt distinguished the "text" (printed ink marks) from the "poem" (the aesthetic event evoked during reading) and separated "efferent" reading (extracting practical information) from "aesthetic" reading (living through images, rhythms, and feelings)—offering a vital pragmatic counterpoint to Wolfgang Iser’s phenomenological blanks.',
+    pullQuote: {
+      text: 'The poem comes into being in the live circuit set up between the reader and the text.',
+      source: 'The Reader, the Text, the Poem (1978)',
+    },
+    concepts: [
+      {
+        term: 'Transactional Theory',
+        gloss: 'Reading is neither passive absorption of a fixed message nor arbitrary invention, but a reciprocal event where text guides and reader actualizes.',
+      },
+      {
+        term: 'Efferent vs. Aesthetic Stance',
+        gloss: 'Reading to carry away factual residue ("efferent") versus attending to the lived emotional, sensory, and rhythmic experience ("aesthetic").',
+      },
+      {
+        term: 'Text vs. Poem (Evocation)',
+        gloss: 'Separates the physical ink symbols on the page ("text") from the active, temporal literary artwork experienced by a reader ("poem").',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'The Reader, the Text, the Poem: The Transactional Theory of the Literary Work',
+        year: '1978',
+        sortYear: 1978,
+        significance: 'Codifies transactional reader-response theory, aesthetic vs. efferent stances, and the poem as a lived event.',
+      },
+      {
+        title: 'Literature as Exploration',
+        year: '1938',
+        sortYear: 1938,
+        significance: 'Pioneering democratic manifesto centering the student reader’s active encounter decades before 1970s reception theory.',
+      },
+      {
+        title: 'Making Meaning with Texts: Selected Essays',
+        year: '2005',
+        sortYear: 2005,
+        significance: 'Synthesizes seven decades of transactional criticism, literacy, and democratic literary pedagogy.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'kant',
+        relation: 'reframes',
+        note: 'Translates Kantian aesthetic experience out of detached universal contemplation into an embodied, democratic transaction.',
+      },
+      {
+        fromId: 'shklovsky',
+        relation: 'reframes',
+        note: 'Shifts focus from formal textual devices alone to how a reader’s aesthetic stance awakens lived feeling.',
+      },
+      {
+        fromId: 'husserl',
+        relation: 'reframes',
+        note: 'Parallels phenomenological intentionality through Deweyan pragmatism—grounding reading in concrete social life rather than pure consciousness.',
+      },
+    ],
+  },
+  {
+    id: 'morrison',
+    catalogueNo: '65',
+    name: 'Toni Morrison',
+    lifespan: '1931–2019',
+    sortYear: 1931,
+    origin: 'Lorain, Ohio / Princeton / New York',
+    eraId: 'contemporary',
+    movement: 'African American Literary Criticism & Poetics',
+    threads: ['race-empire', 'mimesis', 'power-history', 'form-sign', 'ethics-value'],
+    coreQuestion:
+      'How has an unacknowledged "Africanist presence" silently shaped the grammar, freedom, and hauntings of white American literature?',
+    philosophicalFoundation:
+      'Both a Nobel Prize-winning novelist and a trenchant literary critic, Morrison dismantles the myth of a "raceless" literary canon. Language is never innocent transparency—it is a living, accountable medium carrying historical memory, silence, and the mutual constitution of whiteness and Blackness.',
+    literaryTheory:
+      'In Playing in the Dark, Morrison turns canonical criticism inside out: even white-authored American classics (Poe, Hawthorne, Melville, Twain, Cather, Hemingway) depend structurally on a shadowed "Africanist" figure to define white autonomy, terror, and innocence. Pairing this critique with "The Site of Memory" and her 1993 Nobel Lecture, she models criticism attuned to both structural erasure and language’s reparative power.',
+    pullQuote: {
+      text: 'The contemplation of this black presence is central to any understanding of our national literature and should not be permitted to hover at the margins of the literary imagination.',
+      source: 'Playing in the Dark (1992)',
+    },
+    concepts: [
+      {
+        term: 'The Africanist Presence',
+        gloss: 'The fabricated, shadowed Black figure haunting white American fiction as foil for white freedom, dread, and moral identity.',
+      },
+      {
+        term: 'Playing in the Dark',
+        gloss: 'Reading canonical texts for how racial ideology shapes metaphor, plot crisis, and silence even when race seems absent.',
+      },
+      {
+        term: 'Rememory & Site of Memory',
+        gloss: 'Literary imagination entering the gaps of historical silence to recover interior lives erased by slavery’s archive.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'Playing in the Dark: Whiteness and the Literary Imagination',
+        year: '1992',
+        sortYear: 1992,
+        significance: 'Watershed critical study revealing how racialized Blackness anchors canonical white American literature.',
+      },
+      {
+        title: 'Unspeakable Things Unspoken: The Afro-American Presence in American Literature',
+        year: '1989',
+        sortYear: 1989,
+        significance: 'Challenges Eurocentric canon-formation and demonstrates close reading of opening sentences and racial subtext.',
+      },
+      {
+        title: 'The Origin of Others',
+        year: '2017',
+        sortYear: 2017,
+        significance: 'Charles Eliot Norton Lectures examining race, othering, skin color, and the moral work of storytelling.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'dubois',
+        relation: 'extends',
+        note: 'Deepens Du Bois’s insight into the Veil and American double vision into the formal fabric of canonical novels.',
+      },
+      {
+        fromId: 'woolf',
+        relation: 'reframes',
+        note: 'Extends Woolf’s critique of material exclusion in canons to expose racialized assumptions inside literary imagination.',
+      },
+      {
+        fromId: 'fanon',
+        relation: 'extends',
+        note: 'Traces how colonial and racialized projections haunt the interior psychology of the dominant culture’s own literature.',
+      },
+    ],
+  },
+  {
+    id: 'jameson',
+    catalogueNo: '66',
+    name: 'Fredric Jameson',
+    lifespan: '1934–2024',
+    sortYear: 1934,
+    origin: 'Cleveland / Durham, North Carolina',
+    eraId: 'contemporary',
+    movement: 'Dialectical Marxism & Postmodern Critique',
+    threads: ['power-history', 'form-sign', 'reality-hyperreality', 'aesthetics-sublime'],
+    coreQuestion:
+      'How do literary form, genre, and postmodern surfaces encode repressed historical contradictions—and how can we map late capitalism?',
+    philosophicalFoundation:
+      'Synthesizing Karl Marx, Georg Lukács, Theodor Adorno, Freudian repression, and French structuralism, Jameson elevates historicization to the supreme critical imperative ("Always historicize!"): every cultural artifact is a socially symbolic act attempting imaginary resolutions to real economic and class contradictions.',
+    literaryTheory:
+      'In The Political Unconscious, Jameson introduces three widening horizons of interpretation—political event, class ideologeme, and mode of production—treating genre itself as sedimented historical ideology. In Postmodernism, or, the Cultural Logic of Late Capitalism, he diagnoses pastiche, depthlessness, and the waning of affect while calling for "cognitive mapping" to reorient subjects inside global capital.',
+    pullQuote: {
+      text: 'Always historicize! This slogan—the one absolute and we may even say "transhistorical" imperative of all dialectical thought.',
+      source: 'The Political Unconscious (1981)',
+    },
+    concepts: [
+      {
+        term: 'The Political Unconscious',
+        gloss: 'Repressed historical and class contradictions buried beneath a narrative’s surface form that symptomatic reading uncovers.',
+      },
+      {
+        term: 'Postmodernism & Late Capitalism',
+        gloss: 'Treating pastiche, spatial disorientation, and waning historical depth not as random style, but the cultural logic of multinational capital.',
+      },
+      {
+        term: 'Cognitive Mapping',
+        gloss: 'An aesthetic and critical practice helping alienated subjects situate themselves inside vast, unreadable global systems.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'The Political Unconscious: Narrative as a Socially Symbolic Act',
+        year: '1981',
+        sortYear: 1981,
+        significance: 'Masterwork uniting Marxist dialectics, structuralist narratology, and symptomatic reading across Balzac, Gissing, and Conrad.',
+      },
+      {
+        title: 'Marxism and Form',
+        year: '1971',
+        sortYear: 1971,
+        significance: 'Introduced Benjamin, Adorno, Marcuse, Lukács, and Sartre’s dialectical criticism systematically to Anglophone scholars.',
+      },
+      {
+        title: 'Postmodernism, or, the Cultural Logic of Late Capitalism',
+        year: '1991',
+        sortYear: 1991,
+        significance: 'Landmark diagnosis of postmodern culture, pastiche, architecture, hyperreality, and global capitalism.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'marx',
+        relation: 'extends',
+        note: 'Turns historical materialism into a multi-horizon interpretive engine for narrative form and global postmodern culture.',
+      },
+      {
+        fromId: 'lukacs',
+        relation: 'extends',
+        note: 'Reclaims Lukács’s concepts of reification and totality while expanding beyond realism to modernism, sci-fi, and postmodernism.',
+      },
+      {
+        fromId: 'adorno',
+        relation: 'extends',
+        note: 'Inherits negative dialectics and the reading of historical pain inside formal structure, updating the Culture Industry for postmodernity.',
+      },
+      {
+        fromId: 'baudrillard',
+        relation: 'reframes',
+        note: 'Grounds Baudrillard’s depthless simulacra back inside the material third stage of multinational late capitalism.',
+      },
+    ],
+  },
+  {
+    id: 'fish',
+    catalogueNo: '67',
+    name: 'Stanley Fish',
+    lifespan: 'b. 1938',
+    sortYear: 1938,
+    origin: 'Providence / Berkeley / Durham / Chicago',
+    eraId: 'poststructuralism',
+    movement: 'Reader-Response & Interpretive Communities',
+    threads: ['reader-play', 'form-sign', 'power-history', 'reality-hyperreality'],
+    coreQuestion:
+      'Does a text possess stable meanings waiting to be found—or do shared "interpretive communities" produce the very features they claim to see?',
+    philosophicalFoundation:
+      'Moving from early "affective stylistics" toward anti-foundationalist neopragmatism, Fish argues that there is no neutral, theory-free vantage point outside situated belief and institutional convention. Even "literal" facts on a page become visible only through learned reading strategies.',
+    literaryTheory:
+      'In Is There a Text in This Class?, Fish sparks a decisive turn in reader-response theory: whereas Wolfgang Iser locates blanks inside the text and Louise Rosenblatt traces an individual reader-text transaction, Fish contends that "interpretive communities" author the text’s formal boundaries—demonstrated when students read a chalkboard list of linguists’ names as a seventeenth-century religious poem.',
+    pullQuote: {
+      text: 'Interpretive communities are made up of those who share interpretive strategies not for reading (in the conventional sense) but for writing texts, for constituting their properties.',
+      source: 'Is There a Text in This Class? (1980)',
+    },
+    concepts: [
+      {
+        term: 'Interpretive Communities',
+        gloss: 'Groups sharing tacit reading conventions and norms that simultaneously generate what counts as textual evidence and plausible meaning.',
+      },
+      {
+        term: 'Affective Stylistics',
+        gloss: 'Slow-motion analysis tracking how sentences trap, revise, and educate a reader’s expectations word by word in time.',
+      },
+      {
+        term: 'Anti-Foundationalism',
+        gloss: 'Rejection of any objective, rule-bound court of appeal standing outside historical institutions and shared interpretive habits.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'Is There a Text in This Class? The Authority of Interpretive Communities',
+        year: '1980',
+        sortYear: 1980,
+        significance: 'Watershed collection formulating interpretive communities and dissolving the objective-text vs. subjective-reader divide.',
+      },
+      {
+        title: 'Surprised by Sin: The Reader in Paradise Lost',
+        year: '1967',
+        sortYear: 1967,
+        significance: 'Demonstrates how Milton’s syntax deliberately tempts readers into error so they experience the Fall firsthand.',
+      },
+      {
+        title: 'Self-Consuming Artifacts: The Experience of Seventeenth-Century Literature',
+        year: '1972',
+        sortYear: 1972,
+        significance: 'Develops affective stylistics across Donne, Herbert, Bunyan, and Bacon.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'rosenblatt',
+        relation: 'reframes',
+        note: 'Radicalizes reader-response by arguing that social interpretive communities—not just individual transactions—constitute the text itself.',
+      },
+      {
+        fromId: 'iser',
+        relation: 'reframes',
+        note: 'Debates Iser’s claim of fixed textual "determinacies" and gaps, arguing even perceived gaps depend on communal conventions.',
+      },
+      {
+        fromId: 'barthes',
+        relation: 'extends',
+        note: 'Pushes "the birth of the reader" into institutional pragmatism and shared cultural codes.',
+      },
+      {
+        fromId: 'wittgenstein',
+        relation: 'extends',
+        note: 'Adapts shared language-games and forms of life to explain how literary classrooms create stable agreement without timeless essences.',
+      },
+    ],
+  },
+  {
+    id: 'christian',
+    catalogueNo: '68',
+    name: 'Barbara Christian',
+    lifespan: '1943–2000',
+    sortYear: 1943,
+    origin: 'St. Thomas, USVI / New York / Berkeley',
+    eraId: 'contemporary',
+    movement: 'Black Feminist Literary Criticism',
+    threads: ['race-empire', 'gender-identity', 'power-history', 'form-sign'],
+    coreQuestion:
+      'Who gets to decide what counts as "theory"—and why did academic high theory ignore the intellectual work embedded in Black women’s stories?',
+    philosophicalFoundation:
+      'Born in St. Thomas in the U.S. Virgin Islands and becoming the first Black woman tenured and promoted to full professor at UC Berkeley, Christian confronted the 1980s academic "theory boom." She rejected Western philosophy’s monopoly on abstraction, insisting that marginalized communities have always produced vibrant, embodied theory.',
+    literaryTheory:
+      'In her landmark essay "The Race for Theory," Christian exposed how Western poststructuralist jargon had turned into a commodified prestige race that marginalized Black, feminist, and Global South writers just as their canons began gaining recognition. Championing Alice Walker, Toni Morrison, Paule Marshall, and Zora Neale Hurston, she argued people of color theorize "in narrative forms, in the stories we create, in riddles and proverbs, in the play with language."',
+    pullQuote: {
+      text: 'For people of color have always theorized—but in forms quite different from the Western form of abstract logic.',
+      source: 'The Race for Theory (1987)',
+    },
+    concepts: [
+      {
+        term: 'The Race for Theory',
+        gloss: 'Critique of 1980s academic "high theory" as a hegemonic, jargon-driven marketplace silencing Black women and Third World voices.',
+      },
+      {
+        term: 'Theorizing in Narrative Form',
+        gloss: 'Recognizing stories, proverbs, riddles, and dynamic metaphor—not only dry philosophical treatises—as rigorous theoretical inquiry.',
+      },
+      {
+        term: 'Black Feminist Literary Tradition',
+        gloss: 'Tracing the autonomous historical lineage of Black women novelists and critics from Frances Harper and Hurston to Morrison and Walker.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'The Race for Theory',
+        year: '1987',
+        sortYear: 1987,
+        significance: 'Iconic Cultural Critique essay challenging Eurocentric high-theory elitism and reclaiming narrative as theory.',
+      },
+      {
+        title: 'Black Feminist Criticism: Perspectives on Black Women Writers',
+        year: '1985',
+        sortYear: 1985,
+        significance: 'Foundational essay collection mapping Black feminist aesthetics across Paule Marshall, Audre Lorde, Alice Walker, and Toni Morrison.',
+      },
+      {
+        title: 'Black Women Novelists: The Development of a Tradition, 1892–1976',
+        year: '1980',
+        sortYear: 1980,
+        significance: 'First comprehensive literary-historical study establishing Black women’s fiction as a distinct theoretical tradition.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'dubois',
+        relation: 'extends',
+        note: 'Continues Black critical self-definition while centering the erased gender and vernacular dimensions of Black women writers.',
+      },
+      {
+        fromId: 'woolf',
+        relation: 'reframes',
+        note: 'Answers Woolf’s inquiry into women’s literary traditions by uncovering the silenced archive of Black women’s novels (like Alice Walker’s search for foremothers).',
+      },
+      {
+        fromId: 'morrison',
+        relation: 'extends',
+        note: 'Reads Toni Morrison’s fiction and criticism as vital philosophical theorizing rooted in communal Black memory.',
+      },
+      {
+        fromId: 'derrida',
+        relation: 'ruptures',
+        note: 'Directly challenges the 1980s hegemony of Eurocentric poststructuralist jargon that threatened to overwrite concrete feminist and anti-racist struggle.',
+      },
+    ],
+  },
+  {
+    id: 'hartman',
+    catalogueNo: '69',
+    name: 'Saidiya Hartman',
+    lifespan: 'b. 1961',
+    sortYear: 1961,
+    origin: 'Brooklyn / New York',
+    eraId: 'contemporary',
+    movement: 'Black Studies & Critical Archival Theory',
+    threads: ['race-empire', 'power-history', 'gender-identity', 'ethics-value'],
+    coreQuestion:
+      'How can we write ethically about enslaved and marginalized lives obscured by violent historical archives without inventing false consolation?',
+    philosophicalFoundation:
+      'A MacArthur Fellow and Columbia University scholar, Hartman confronts the archive of Atlantic slavery as a "mortuary" of ledgers, ship logs, and court transcripts that record Black women only as property, numbers, or violated bodies. Rather than pretending neutral empiricism or romantic rescue, she theorizes "the afterlife of slavery" haunting modern life.',
+    literaryTheory:
+      'In "Venus in Two Acts," Hartman invents "critical fabulation": straining against archival silence by rearranging existing fragments and imagining what *might* have been felt or resisted—while marking every gap honestly so fiction never masks archival violence. Her method stages a powerful dialogue with Foucault’s archival power, Du Bois’s historical sociology, and Morrison’s literary rememory.',
+    pullQuote: {
+      text: 'How can narrative embody life in words and at the same time respect what we cannot know?',
+      source: 'Venus in Two Acts (2008)',
+    },
+    concepts: [
+      {
+        term: 'Critical Fabulation',
+        gloss: 'A literary-historical method braiding archival fact with disciplined counterfactual imagination while refusing to disguise what remains unknowable.',
+      },
+      {
+        term: 'Violence of the Archive',
+        gloss: 'Recognizing that colonial and slave archives do not passively preserve past lives—they actively enact erasure and distortion.',
+      },
+      {
+        term: 'The Afterlife of Slavery',
+        gloss: 'The ongoing structural racial calculus—skewed life chances, policing, and disposability—persisting long after formal emancipation.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'Venus in Two Acts',
+        year: '2008',
+        sortYear: 2008,
+        significance: 'Watershed methodological essay in Small Axe introducing critical fabulation to confront slavery’s archival erasures.',
+      },
+      {
+        title: 'Scenes of Subjection: Terror, Slavery, and Self-Making in Nineteenth-Century America',
+        year: '1997',
+        sortYear: 1997,
+        significance: 'Critiques empathetic voyeurism and exposes everyday terror alongside the ambiguous limits of emancipation.',
+      },
+      {
+        title: 'Lose Your Mother: A Journey Along the Atlantic Slave Route',
+        year: '2007',
+        sortYear: 2007,
+        significance: 'Blends memoir and history to reckon with diaspora, kinship loss, and the afterlife of slavery.',
+      },
+      {
+        title: 'Wayward Lives, Beautiful Experiments',
+        year: '2019',
+        sortYear: 2019,
+        significance: 'Applies close critical fabulation to early 20th-century Black women’s radical intimacy and freedom dreams.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'foucault',
+        relation: 'reframes',
+        note: 'Inherits Foucault’s interrogation of archival power/knowledge ("Lives of Infamous Men") while confronting racial slavery’s deeper erasure.',
+      },
+      {
+        fromId: 'dubois',
+        relation: 'extends',
+        note: 'Continues Du Bois’s reckoning with Reconstruction’s unfinished promise and the ongoing color-line into the afterlife of slavery.',
+      },
+      {
+        fromId: 'morrison',
+        relation: 'extends',
+        note: 'Bridges Morrison’s literary "Site of Memory" and Beloved with historiographical rigor to honor unrecorded lives without sentimental closure.',
+      },
+    ],
+  },
+  {
+    id: 'sharpe',
+    catalogueNo: '70',
+    name: 'Christina Sharpe',
+    lifespan: 'b. 1965',
+    sortYear: 1965,
+    origin: 'Pennsylvania / Toronto',
+    eraId: 'contemporary',
+    movement: 'Black Studies, Visual & Literary Theory',
+    threads: ['race-empire', 'body-media', 'aesthetics-sublime', 'nature-ecology'],
+    coreQuestion:
+      'What does it mean to think, read, and create care "in the wake" of slavery when anti-Blackness surrounds us like the weather?',
+    philosophicalFoundation:
+      'Mobilizing the rich polysemy of "wake"—the churning track left behind a slave ship, watching beside the dead, and conscious awakening—Sharpe theorizes anti-Blackness not as a single past event, but as a total climate ("the weather") conditioning modern space, memory, and survival.',
+    literaryTheory:
+      'In In the Wake: On Blackness and Being, Sharpe reads literature, photography, redaction, and family memory through "wake work": an ethical aesthetic practice that refuses easy reconciliation, using blackout redaction and "annotation" to make room for Black life, grief, and beauty inside hostile archives.',
+    pullQuote: {
+      text: 'In the wake, the past that is not past reappears, always, to rupture the present.',
+      source: 'In the Wake: On Blackness and Being (2016)',
+    },
+    concepts: [
+      {
+        term: 'The Wake & Wake Work',
+        gloss: 'Living inside the ongoing reverberation of the slave ship while crafting aesthetic, archival, and communal practices of care and survival.',
+      },
+      {
+        term: 'The Weather (Anti-Blackness as Climate)',
+        gloss: 'The pervasive, breathable atmosphere of anti-Blackness shaping institutions, perception, and bodily vulnerability.',
+      },
+      {
+        term: 'Annotation & Redaction',
+        gloss: 'Black poetic and visual strategies that cross out colonial categories or add margin-notes to summon erased presence.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'In the Wake: On Blackness and Being',
+        year: '2016',
+        sortYear: 2016,
+        significance: 'Seminal theoretical study structuring Black Studies around the Wake, the Ship, the Hold, and the Weather.',
+      },
+      {
+        title: 'Monstrous Intimacies: Making Post-Slavery Subjects',
+        year: '2010',
+        sortYear: 2010,
+        significance: 'Examines how post-slavery violence, intimacy, and visual representation continue to shape modern subjectivity.',
+      },
+      {
+        title: 'Ordinary Notes',
+        year: '2023',
+        sortYear: 2023,
+        significance: '248 fragmentary notes weaving Black literature, photography, beauty, and resistance into an experimental critical form.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'morrison',
+        relation: 'extends',
+        note: 'Deepens Morrison’s "rememory" and Beloved into an atmospheric phenomenology of Black persistence and care.',
+      },
+      {
+        fromId: 'hartman',
+        relation: 'extends',
+        note: 'Builds directly on Hartman’s afterlife of slavery and critical fabulation through wake work, redaction, and annotation.',
+      },
+      {
+        fromId: 'fanon',
+        relation: 'extends',
+        note: 'Expands Fanon’s phenomenology of racialized corporeality and nonbeing into oceanic and atmospheric metaphors.',
+      },
+      {
+        fromId: 'spivak',
+        relation: 'reframes',
+        note: 'Engages archival silence and subaltern representation through specifically Black diasporic aesthetics and care.',
+      },
+    ],
+  },
+  {
+    id: 'ruha-benjamin',
+    catalogueNo: '71',
+    name: 'Ruha Benjamin',
+    lifespan: 'b. 1978',
+    sortYear: 1978,
+    origin: 'Princeton, New Jersey',
+    eraId: 'contemporary',
+    movement: 'Critical Race & Technology Studies',
+    threads: ['body-media', 'race-empire', 'reality-hyperreality', 'power-history'],
+    coreQuestion:
+      'When algorithms, datasets, and AI claim objective neutrality, how do automated systems encode racial hierarchy as "the New Jim Code"?',
+    philosophicalFoundation:
+      'A sociologist of science, medicine, and digital technology at Princeton University and founder of the Ida B. Wells Just Data Lab, Benjamin dismantles techno-determinism: code and AI models are never neutral math—they are cultural texts written inside stratified histories of race, capital, and carceral power.',
+    literaryTheory:
+      'Extending questions of representation, discourse, and hyperreality into the algorithmic age, Benjamin shows how automated hiring, predictive policing, healthcare triage, and generative media act as "imaginative infrastructures." In Race After Technology and Viral Justice, she treats algorithmic opacity as a narrative problem demanding abolitionist counter-storytelling and liberatory imagination.',
+    pullQuote: {
+      text: 'The New Jim Code: the employment of new technologies that reflect and reproduce existing inequities but that are promoted and perceived as more objective or progressive than the discriminatory systems of a previous era.',
+      source: 'Race After Technology (2019)',
+    },
+    concepts: [
+      {
+        term: 'The New Jim Code',
+        gloss: 'Algorithmic and AI systems that automate racial and social hierarchy while disguising bias behind glossy mathematical neutrality.',
+      },
+      {
+        term: 'Techno-Benevolence',
+        gloss: 'Quick-fix engineering solutions ("tech for good") that mask structural injustice and widen surveillance instead of redistributing power.',
+      },
+      {
+        term: 'Abolitionist Tools & Liberatory Imagination',
+        gloss: 'Refusing fatalism by designing technology, data practices, and civic narratives rooted in care, repair, and collective freedom.',
+      },
+    ],
+    majorWorks: [
+      {
+        title: 'Race After Technology: Abolitionist Tools for the New Jim Code',
+        year: '2019',
+        sortYear: 2019,
+        significance: 'Field-defining study exposing encoded bias across search engines, facial recognition, and AI governance.',
+      },
+      {
+        title: 'Viral Justice: How We Grow the World We Want',
+        year: '2022',
+        sortYear: 2022,
+        significance: 'Connects pandemic inequity, algorithms, and grassroots solidarity into a vision of small-scale transformative justice.',
+      },
+      {
+        title: 'Imagination: A Manifesto',
+        year: '2024',
+        sortYear: 2024,
+        significance: 'Argues imagination is a material political battleground against technocratic fatalism and carceral futures.',
+      },
+    ],
+    influences: [
+      {
+        fromId: 'foucault',
+        relation: 'extends',
+        note: 'Tracks how modern power/knowledge and Panoptic classification migrate into opaque datasets, predictive algorithms, and automated risk scores.',
+      },
+      {
+        fromId: 'crenshaw',
+        relation: 'extends',
+        note: 'Applies intersectional analysis to expose how algorithmic bias compounds race, gender, class, and disability simultaneously.',
+      },
+      {
+        fromId: 'hayles',
+        relation: 'reframes',
+        note: 'Pushes posthumanist cognitive assemblages into racial capitalism, asking whose bodies bear the harms of machine nonconscious sorting.',
+      },
+      {
+        fromId: 'baudrillard',
+        relation: 'reframes',
+        note: 'Shows how predictive models and synthetic AI simulations do not merely mirror society—they pre-emptively generate carceral social reality.',
+      },
+    ],
+  },
 ];

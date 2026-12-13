@@ -867,6 +867,279 @@ const CURATED_PRIMARY_SOURCES: Record<string, BibliographicSource[]> = {
         'Deconstructs pastoral "Nature" and ecomimesis as aesthetic barriers to authentic ecological coexistence.',
     },
   ],
+  rosenblatt: [
+    {
+      id: 'rosenblatt-reader-text-poem',
+      category: 'primary',
+      authors: ['Rosenblatt, Louise M.'],
+      title: 'The Reader, the Text, the Poem: The Transactional Theory of the Literary Work',
+      year: '1978',
+      publisher: 'Southern Illinois University Press',
+      annotation:
+        'Foundational formulation of transactional reader-response theory, separating the physical text from the evoked poem and distinguishing efferent from aesthetic reading.',
+    },
+    {
+      id: 'rosenblatt-literature-exploration',
+      category: 'primary',
+      authors: ['Rosenblatt, Louise M.'],
+      title: 'Literature as Exploration',
+      edition: '5th ed.',
+      year: '1995',
+      originalYear: '1938',
+      publisher: 'Modern Language Association',
+      annotation:
+        'Landmark democratic defense of active, experiential reading decades before 1970s reception theory.',
+    },
+    {
+      id: 'rosenblatt-making-meaning',
+      category: 'primary',
+      authors: ['Rosenblatt, Louise M.'],
+      title: 'Making Meaning with Texts: Selected Essays',
+      year: '2005',
+      publisher: 'Heinemann',
+      annotation:
+        'Collects seven decades of essays bridging pragmatism, transactional reading theory, and literary pedagogy.',
+    },
+  ],
+  morrison: [
+    {
+      id: 'morrison-playing-in-the-dark',
+      category: 'primary',
+      authors: ['Morrison, Toni'],
+      title: 'Playing in the Dark: Whiteness and the Literary Imagination',
+      year: '1992',
+      publisher: 'Harvard University Press',
+      annotation:
+        'Watershed work of literary criticism exposing how a fabricated "Africanist presence" structures canonical white American literature.',
+    },
+    {
+      id: 'morrison-unspeakable',
+      category: 'primary',
+      authors: ['Morrison, Toni'],
+      title: 'Unspeakable Things Unspoken: The Afro-American Presence in American Literature',
+      containerTitle: 'Michigan Quarterly Review',
+      year: '1989',
+      pages: '1–34',
+      annotation:
+        'Seminal lecture challenging Eurocentric canon-formation and modeling close structural reading of racial subtext.',
+    },
+    {
+      id: 'morrison-origin-of-others',
+      category: 'primary',
+      authors: ['Morrison, Toni'],
+      title: 'The Origin of Others',
+      year: '2017',
+      publisher: 'Harvard University Press',
+      annotation:
+        'Charles Eliot Norton Lectures examining race, literary othering, colorism, and the moral work of narrative.',
+    },
+  ],
+  jameson: [
+    {
+      id: 'jameson-political-unconscious',
+      category: 'primary',
+      authors: ['Jameson, Fredric'],
+      title: 'The Political Unconscious: Narrative as a Socially Symbolic Act',
+      year: '1981',
+      publisher: 'Cornell University Press',
+      annotation:
+        'Landmark Marxist literary treatise formulating the three interpretive horizons, ideologemes, and "Always historicize!"',
+    },
+    {
+      id: 'jameson-marxism-form',
+      category: 'primary',
+      authors: ['Jameson, Fredric'],
+      title: 'Marxism and Form: Twentieth-Century Dialectical Theories of Literature',
+      year: '1971',
+      publisher: 'Princeton University Press',
+      annotation:
+        'Pathbreaking synthesis introducing Adorno, Benjamin, Marcuse, Lukács, and Sartre’s dialectical criticism to English-language theory.',
+    },
+    {
+      id: 'jameson-postmodernism',
+      category: 'primary',
+      authors: ['Jameson, Fredric'],
+      title: 'Postmodernism, or, The Cultural Logic of Late Capitalism',
+      year: '1991',
+      publisher: 'Duke University Press',
+      annotation:
+        'Foundational analysis of pastiche, depthlessness, the waning of affect, architecture, and cognitive mapping in multinational capital.',
+    },
+  ],
+  fish: [
+    {
+      id: 'fish-text-in-class',
+      category: 'primary',
+      authors: ['Fish, Stanley'],
+      title: 'Is There a Text in This Class? The Authority of Interpretive Communities',
+      year: '1980',
+      publisher: 'Harvard University Press',
+      annotation:
+        'Watershed reader-response collection introducing interpretive communities and dismantling rigid splits between objective text and subjective reader.',
+    },
+    {
+      id: 'fish-surprised-by-sin',
+      category: 'primary',
+      authors: ['Fish, Stanley'],
+      title: 'Surprised by Sin: The Reader in Paradise Lost',
+      edition: '2nd ed.',
+      year: '1997',
+      originalYear: '1967',
+      publisher: 'Harvard University Press',
+      annotation:
+        'Pioneering temporal reading of Milton demonstrating how syntactic traps educate the reader’s fallen judgment.',
+    },
+    {
+      id: 'fish-self-consuming',
+      category: 'primary',
+      authors: ['Fish, Stanley'],
+      title: 'Self-Consuming Artifacts: The Experience of Seventeenth-Century Literature',
+      year: '1972',
+      publisher: 'University of California Press',
+      annotation:
+        'Formulates "affective stylistics" to trace the temporal experience of reading across Donne, Herbert, Bunyan, and Bacon.',
+    },
+  ],
+  christian: [
+    {
+      id: 'christian-race-for-theory',
+      category: 'primary',
+      authors: ['Christian, Barbara'],
+      title: 'The Race for Theory',
+      containerTitle: 'Cultural Critique',
+      year: '1987',
+      pages: '51–63',
+      annotation:
+        'Landmark polemic challenging hegemonic 1980s high-theory jargon and affirming that people of color theorize through narrative, metaphor, and dynamic form.',
+    },
+    {
+      id: 'christian-black-feminist-criticism',
+      category: 'primary',
+      authors: ['Christian, Barbara'],
+      title: 'Black Feminist Criticism: Perspectives on Black Women Writers',
+      year: '1985',
+      publisher: 'Pergamon Press',
+      annotation:
+        'Pioneering critical collection reading Paule Marshall, Audre Lorde, Alice Walker, and Toni Morrison as theoretical and aesthetic innovators.',
+    },
+    {
+      id: 'christian-black-women-novelists',
+      category: 'primary',
+      authors: ['Christian, Barbara'],
+      title: 'Black Women Novelists: The Development of a Tradition, 1892–1976',
+      year: '1980',
+      publisher: 'Greenwood Press',
+      annotation:
+        'First comprehensive literary history tracing Black women’s fiction from Frances Harper and Nella Larsen to Toni Morrison and Alice Walker.',
+    },
+  ],
+  hartman: [
+    {
+      id: 'hartman-venus-two-acts',
+      category: 'primary',
+      authors: ['Hartman, Saidiya'],
+      title: 'Venus in Two Acts',
+      containerTitle: 'Small Axe',
+      year: '2008',
+      pages: '1–14',
+      annotation:
+        'Defining methodological essay confronting archival violence and formulating "critical fabulation" to honor obscured enslaved lives without false consolation.',
+    },
+    {
+      id: 'hartman-scenes-subjection',
+      category: 'primary',
+      authors: ['Hartman, Saidiya'],
+      title: 'Scenes of Subjection: Terror, Slavery, and Self-Making in Nineteenth-Century America',
+      year: '1997',
+      publisher: 'Oxford University Press',
+      annotation:
+        'Foundational study critiquing sentimental empathy and uncovering everyday racial terror across slavery and emancipation.',
+    },
+    {
+      id: 'hartman-lose-your-mother',
+      category: 'primary',
+      authors: ['Hartman, Saidiya'],
+      title: 'Lose Your Mother: A Journey Along the Atlantic Slave Route',
+      year: '2007',
+      publisher: 'Farrar, Straus and Giroux',
+      annotation:
+        'Blends historical investigation and memoir to conceptualize the enduring "afterlife of slavery."',
+    },
+    {
+      id: 'hartman-wayward-lives',
+      category: 'primary',
+      authors: ['Hartman, Saidiya'],
+      title: 'Wayward Lives, Beautiful Experiments: Intimate Histories of Riotous Black Girls, Troublesome Women, and Queer Radicals',
+      year: '2019',
+      publisher: 'W. W. Norton',
+      annotation:
+        'Applies close critical fabulation to archival fragments of early twentieth-century Black women’s intimate freedom struggles.',
+    },
+  ],
+  sharpe: [
+    {
+      id: 'sharpe-in-the-wake',
+      category: 'primary',
+      authors: ['Sharpe, Christina'],
+      title: 'In the Wake: On Blackness and Being',
+      year: '2016',
+      publisher: 'Duke University Press',
+      annotation:
+        'Seminal study organizing Black literary, visual, and archival theory around the Wake, the Ship, the Hold, the Weather, wake work, and redaction/annotation.',
+    },
+    {
+      id: 'sharpe-monstrous-intimacies',
+      category: 'primary',
+      authors: ['Sharpe, Christina'],
+      title: 'Monstrous Intimacies: Making Post-Slavery Subjects',
+      year: '2010',
+      publisher: 'Duke University Press',
+      annotation:
+        'Examines how post-slavery violence, sexuality, and visual culture shape ongoing Black subject formation.',
+    },
+    {
+      id: 'sharpe-ordinary-notes',
+      category: 'primary',
+      authors: ['Sharpe, Christina'],
+      title: 'Ordinary Notes',
+      year: '2023',
+      publisher: 'Farrar, Straus and Giroux',
+      annotation:
+        'Experimental archive of 248 linked reflections reading Black literature, photography, beauty, and survival.',
+    },
+  ],
+  'ruha-benjamin': [
+    {
+      id: 'benjamin-race-after-tech',
+      category: 'primary',
+      authors: ['Benjamin, Ruha'],
+      title: 'Race After Technology: Abolitionist Tools for the New Jim Code',
+      year: '2019',
+      publisher: 'Polity Press',
+      annotation:
+        'Field-defining investigation showing how automated algorithms, datasets, and AI systems encode racial hierarchy behind claims of neutral objectivity.',
+    },
+    {
+      id: 'benjamin-viral-justice',
+      category: 'primary',
+      authors: ['Benjamin, Ruha'],
+      title: 'Viral Justice: How We Grow the World We Want',
+      year: '2022',
+      publisher: 'Princeton University Press',
+      annotation:
+        'Connects algorithmic harm, healthcare inequity, and grassroots solidarity into an abolitionist framework of everyday repair.',
+    },
+    {
+      id: 'benjamin-imagination',
+      category: 'primary',
+      authors: ['Benjamin, Ruha'],
+      title: 'Imagination: A Manifesto',
+      year: '2024',
+      publisher: 'W. W. Norton',
+      annotation:
+        'Reclaims collective imagination as a material counterweight to technocratic fatalism and automated inequity.',
+    },
+  ],
 };
 
 /**
@@ -1272,7 +1545,7 @@ function buildSynthesizedPrimarySources(
 
 /**
  * Returns a complete, deduplicated scholarly bibliography (Primary Editions + Secondary
- * Companions + Source Provenance Note) for any of the 63 theorists.
+ * Companions + Source Provenance Note) for any of the 71 theorists.
  */
 export function getTheoristBibliography(
   theorist: Theorist,

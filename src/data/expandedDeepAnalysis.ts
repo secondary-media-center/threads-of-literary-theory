@@ -678,4 +678,173 @@ export const EXPANDED_DEEP_ANALYSIS: Record<string, DeepAnalysis> = {
       'Storywork & Reciprocity': 'Treats storytelling as an ethical gift carrying mutual obligations among teller, listener, and land.',
     },
   },
+  rosenblatt: {
+    historicalStakes:
+      'Writing in 1938 as New Criticism began insulating poems inside hermetic formalist jars and totalitarian propaganda threatened democratic thinking, Rosenblatt reclaimed reading as an active, socially grounded democratic encounter.',
+    philosophicalDepth:
+      'Rooted in John Dewey and Arthur Bentley’s pragmatism, Rosenblatt rejects the false binary between isolated objective text and purely subjective reader. A literary work only happens in a live "transaction" where text cues and reader memories mutually shape one another—a sharp pragmatic contrast with Wolfgang Iser’s phenomenological focus on textual blanks.',
+    literaryMethod:
+      'Rosenblatt trains readers to notice their shifting stance along the efferent–aesthetic continuum: distinguishing reading solely to extract practical facts ("efferent") from living through the sensory, emotional, and rhythmic event of the "poem" evoked during aesthetic reading.',
+    readingPractice: [
+      'Notice whether you are approaching the page in an efferent stance (hunting quick takeaways) or an aesthetic stance (attending to felt cadence, imagery, and emotion).',
+      'Track the live transaction: which memories, values, and personal associations did you bring to the sentence, and how did the text’s specific wording redirect or challenge them?',
+      'Compare Rosenblatt’s concrete historical reader with Wolfgang Iser’s "implied reader"—where does real social experience diverge from the text’s built-in blueprint?',
+    ],
+    conceptExpansions: {
+      'Transactional Theory':
+        'Adapted from Dewey: neither reader nor text acts as a billiard ball striking a passive surface—both are co-constituted in the singular event of reading.',
+      'Efferent vs. Aesthetic Stance':
+        'Not two rigid categories of texts, but two ways a reader tunes attention—explaining why the very same paragraph can be read clinically as evidence or aesthetically as art.',
+      'Text vs. Poem (Evocation)':
+        'Ink marks on paper remain merely a "text" until a living consciousness brings the "poem" into temporary existence.',
+    },
+  },
+  morrison: {
+    historicalStakes:
+      'For decades, mainstream American literary criticism treated race as an optional topic confined solely to Black writers while pretending white canonical classics existed in a raceless universal ether. Toni Morrison shattered that illusion.',
+    philosophicalDepth:
+      'Morrison demonstrates that American ideas of individualism, freedom, innocence, and dread were forged through an unspoken contrast with enslaved and racialized Blackness. Whiteness and Blackness in literary representation are structurally interdependent, never separate worlds.',
+    literaryMethod:
+      'In Playing in the Dark, Morrison pioneers a transformative close-reading method: tracking shadowy "Africanist" figures, linguistic silences, and color metaphors in Poe, Hawthorne, Melville, Twain, Cather, and Hemingway to show how racial ideology structures narrative tension from within.',
+    readingPractice: [
+      'Even in texts that seem "not about race," examine how moments of terror, freedom, wilderness, or moral crisis rely on coded racialized metaphors or shadowed minor figures.',
+      'Look closely at opening sentences, naming, and narrative silences—what "unspeakable things" structure the plot without being directly named?',
+      'Listen to how language itself acts as an ethical space: does the text treat words as dead instruments of domination or as living, accountable agency?',
+    ],
+    conceptExpansions: {
+      'The Africanist Presence':
+        'Not actual Black historical lives, but the fabricated, projected "Blackness" used by white American writers as a dark mirror for white self-definition.',
+      'Playing in the Dark':
+        'Exposes how race silently scripts canonical plots—such as Huck’s moral crisis over Jim or Gatsby’s anxious whiteness—even when critics ignore it.',
+      'Rememory & Site of Memory':
+        'Reclaims imaginative literary reconstruction as a disciplined way to recover the inner emotional truth omitted from slaveholders’ ledgers.',
+    },
+  },
+  jameson: {
+    historicalStakes:
+      'Writing as French structuralism and postmodern irony threatened to sever literature from material history, Fredric Jameson forged the most ambitious Marxist critical synthesis in the English-speaking world—bridging Lukács, Adorno, and Althusser into the era of multinational capitalism.',
+    philosophicalDepth:
+      'Jameson’s command "Always historicize!" treats narrative form itself as a socially symbolic act: literature tries to resolve real historical and class contradictions through imaginary plots, genres, and stylistic shifts. Postmodernism is not just playful art—it is the "cultural logic of late capitalism."',
+    literaryMethod:
+      'In The Political Unconscious, Jameson reads texts across three concentric horizons (immediate political history, social class ideologemes, and overarching modes of production), diagnosing pastiche, waning historical memory, and spatial confusion while advocating "cognitive mapping."',
+    readingPractice: [
+      'Read across Jameson’s three horizons: immediate historical event, competing class discourses ("ideologemes"), and the deeper economic mode of production.',
+      'Treat genre shifts, formal ruptures, and impossible endings as symptoms of repressed historical contradictions ("the political unconscious").',
+      'Distinguish historical parody (which remembers a living norm) from postmodern pastiche (blank imitation stripped of historical depth)—and seek "cognitive maps" of global systems.',
+    ],
+    conceptExpansions: {
+      'The Political Unconscious':
+        'Just as Freud finds repressed wishes beneath dreams, Jameson uncovers repressed class struggle and utopian longing beneath narrative form.',
+      'Postmodernism & Late Capitalism':
+        'Links glossy media surfaces, architectural disorientation, and depthless nostalgia directly to globalized finance capitalism.',
+      'Cognitive Mapping':
+        'Adapts Kevin Lynch’s urban wayfinding to ask how art can help people mentally picture invisible planetary networks of power.',
+    },
+  },
+  fish: {
+    historicalStakes:
+      'At the height of 1970s debates between objective New Critical formalism and subjective impressionism, Stanley Fish asked a disarming question in the title of his landmark 1980 book: Is There a Text in This Class?',
+    philosophicalDepth:
+      'Rejecting both fixed textual objectivity and chaotic individual relativism, Fish argues that readers never encounter raw, pre-interpreted marks on a page. Shared "interpretive communities" train our eyes in advance, producing the very formal patterns, ambiguities, and meanings we think we merely observe.',
+    literaryMethod:
+      'Early Fish practiced "affective stylistics," slowing down reading millisecond by millisecond (as in Milton’s Paradise Lost) to show how syntax entraps and reforms the reader. Later Fish shifted to analyzing institutional persuasion and why rival communities read the same poem as radically different texts.',
+    readingPractice: [
+      'Read a complex sentence slowly in real time—how does its grammar initially tempt you into a false expectation before forcing a sudden correction?',
+      'Contrast Stanley Fish’s communal conventions with Louise Rosenblatt’s transactional stance and Wolfgang Iser’s textual gaps: what is doing the guiding—text, reader, or community?',
+      'Audit what tacit scholarly or classroom assumptions make certain details stand out as "obvious evidence" while hiding others.',
+    ],
+    conceptExpansions: {
+      'Interpretive Communities':
+        'Explains why classrooms agree on meanings without needing an objective, community-free text floating outside history.',
+      'Affective Stylistics':
+        'Treats literature as a temporal kinetic event happening inside the reader’s unfolding expectations rather than a static spatial sculpture.',
+      'Anti-Foundationalism':
+        'Insists that stepping outside all beliefs and conventions to find "neutral truth" is impossible—we always argue from within situated practices.',
+    },
+  },
+  christian: {
+    historicalStakes:
+      'In the late 1980s, just as Black women writers like Toni Morrison, Alice Walker, and Paule Marshall were transforming American literature, academic literary departments fell under the spell of abstract, jargon-heavy European "High Theory"—threatening to push creative Black feminist voices back to the margins.',
+    philosophicalDepth:
+      'Born in St. Thomas and the first Black woman tenured and promoted to full professor at UC Berkeley, Christian dismantled the hierarchy separating abstract Western philosophy from lived literary expression. Theory is not a monolithic European vocabulary—it lives dynamically in stories, proverbs, humor, and vernacular memory.',
+    literaryMethod:
+      'Christian’s Black feminist criticism champions attentive, historically rooted close reading of Black women’s fiction and poetry, insisting that critics trace concrete traditions, community survival, and embodied politics rather than forcing texts into sterile theoretical templates.',
+    readingPractice: [
+      'Ask what theoretical arguments a novel, poem, or proverb makes through its own imagery and storytelling rather than translating it into abstract academic jargon.',
+      'Check who is excluded or tokenized when a syllabus defines "theory" strictly through European philosophical treatises.',
+      'Read Black women’s writing as part of a deliberate, self-reflexive intellectual lineage rather than isolated raw autobiography.',
+    ],
+    conceptExpansions: {
+      'The Race for Theory':
+        'Names how academic careers turned French poststructuralist vocabulary into a commodified prestige contest disconnected from living writers and communities.',
+      'Theorizing in Narrative Form':
+        'Reframes storytelling, riddles, and shifting language as genuine philosophical labor that resists rigid dogma.',
+      'Black Feminist Literary Tradition':
+        'Anchored the field by tracing continuities across Paule Marshall, Zora Neale Hurston, Alice Walker, Audre Lorde, and Toni Morrison.',
+    },
+  },
+  hartman: {
+    historicalStakes:
+      'Confronting the archival records of transatlantic slavery—where enslaved women and girls appear only as cargo numbers, bruises, or brief mentions in slave-ship trials—Saidiya Hartman asked how historians and critics can honor erased lives without repeating archival violence.',
+    philosophicalDepth:
+      'In conversation with Foucault’s archival power/knowledge, Du Bois’s sociology of the color-line, and Toni Morrison’s literary rememory, Hartman exposes "the afterlife of slavery" and critiques sentimental white empathy that consumes Black suffering as spectacle while leaving structural terror intact.',
+    literaryMethod:
+      'In "Venus in Two Acts," Hartman pioneers "critical fabulation": rearranging archival fragments and risking conditional narrative imagination ("what might have been") while scrupulously marking the boundary of what cannot be known—refusing fake happy endings or tidy historical closure.',
+    readingPractice: [
+      'Interrogate the archive itself: whose voices are missing, criminalized, or reduced to property ledgers in the historical record surrounding the text?',
+      'Beware of "scenes of subjection": ask when graphic depictions of suffering invite genuine ethical reckoning versus voyeuristic consumption.',
+      'Practice critical fabulation responsibly: trace the seam between documented fragment and imaginative empathy without pretending the gap is healed.',
+    ],
+    conceptExpansions: {
+      'Critical Fabulation':
+        'Writes in the subjunctive mood ("would have," "might have") to honor lives erased by the slave archive without inventing false certainty.',
+      'Violence of the Archive':
+        'Demonstrates that historical records of slavery are not neutral windows—they are monuments to the very power that destroyed Black kinship.',
+      'The Afterlife of Slavery':
+        'Connects chattel slavery directly to ongoing inequities in policing, life expectancy, and civic belonging long after emancipation.',
+    },
+  },
+  sharpe: {
+    historicalStakes:
+      'In the wake of transatlantic slavery, police killings, Mediterranean refugee drownings, and planetary ecological grief, Christina Sharpe asked what aesthetic and ethical practices allow Black people to breathe, mourn, and create meaning inside ongoing catastrophe.',
+    philosophicalDepth:
+      'Sharpe turns the English word "wake" into a multidimensional theoretical lens—the track behind a ship, a vigil for the dead, and conscious wakefulness. Anti-Blackness is not an isolated incident in the past; it is "the weather," the total climate shaping modern life, archives, and memory.',
+    literaryMethod:
+      'In In the Wake and Ordinary Notes, Sharpe models "wake work" through poetic juxtaposition, family photographs, blackout redaction, and "annotation"—cutting away dehumanizing colonial captions and inscribing counter-memories that insist on Black being and beauty.',
+    readingPractice: [
+      'Read for the "wake" and the "weather": notice how past racial violence persists as an ambient climate inside contemporary settings and institutions.',
+      'Attend to gaps, redactions, and margins—what happens when a writer crosses out official labels or annotates a haunting photograph?',
+      'Trace how aesthetic care, beauty, and ordinary memory function as radical practices of survival rather than escapism.',
+    ],
+    conceptExpansions: {
+      'The Wake & Wake Work':
+        'Transforms mourning and archival vigilance into an active critical and creative practice for inhabiting the ongoing afterlife of the slave ship.',
+      'The Weather':
+        'Captures how anti-Blackness operates atmospherically—ubiquitous, normalized, and unevenly fatal—demanding strategies to make breathable space.',
+      'Annotation & Redaction':
+        'Methodological acts of visual and textual resistance that refuse to let colonial archives have the final word on Black life.',
+    },
+  },
+  'ruha-benjamin': {
+    historicalStakes:
+      'As facial recognition, predictive policing, credit scoring, and generative AI rapidly reorganize modern life behind claims of objective math, Ruha Benjamin brought critical race theory and cultural critique directly into the age of algorithms and artificial intelligence.',
+    philosophicalDepth:
+      'Extending Foucault’s surveillance, Baudrillard’s simulation, Hayles’s posthuman media, and Crenshaw’s intersectionality, Benjamin proves that digital code is never socially neutral. "The New Jim Code" automates historical racism behind sleek interfaces, making engineered bias appear scientific and inevitable.',
+    literaryMethod:
+      'Benjamin reads software interfaces, datasets, medical algorithms, and corporate slogans like cultural narratives—analyzing how techno-utopian rhetoric hides carceral exclusion while calling for "abolitionist tools" and liberatory social imagination to write radically different futures.',
+    readingPractice: [
+      'Audit any "neutral" automated system, metric, or digital platform inside a text or society: whose historical data trained it, and who bears its default harms?',
+      'Spot "techno-benevolence"—narratives promising that slick apps or AI will solve deep social injustice without redistributing real power.',
+      'Look for counter-imaginative practices: how do communities repurpose media and technology as abolitionist tools of care and solidarity?',
+    ],
+    conceptExpansions: {
+      'The New Jim Code':
+        'Reveals how algorithmic systems encode and amplify racial hierarchy while wearing the shiny disguise of mathematical objectivity.',
+      'Techno-Benevolence':
+        'Critiques Silicon Valley fixes that treat structural inequality as a coding glitch rather than a political struggle.',
+      'Abolitionist Tools & Liberatory Imagination':
+        'Bridges speculative fiction, sociology, and data justice to reclaim imagination as material infrastructure for collective freedom.',
+    },
+  },
 };
+

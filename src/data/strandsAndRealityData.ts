@@ -259,9 +259,9 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
     competingViews: [
       'Media as Environment (McLuhan): technological media restructure human perception long before any individual message is read.',
       'Precession of Simulacra (Baudrillard): models and signs generate a hyperreal order without a recoverable physical original.',
-      'Virtual Realism & Cognitive Assemblages (Chalmers, Hayles): synthetic and virtual realities can be genuinely real spaces co-inhabited by humans and machines.',
+      'Virtual Realism & Algorithmic Power (Chalmers, Hayles, Ruha Benjamin): synthetic worlds can be genuinely real spaces while automated code encodes social hierarchies.',
     ],
-    featuredTheoristIds: ['baudrillard', 'mcluhan', 'chalmers', 'hayles', 'barthes'],
+    featuredTheoristIds: ['baudrillard', 'mcluhan', 'chalmers', 'hayles', 'ruha-benjamin'],
   },
 ];
 
@@ -298,9 +298,9 @@ export const REALITY_STAGES: RealityStage[] = [
     title: 'Reality as represented',
     question: 'How does literature produce a convincing sense of reality?',
     summary:
-      'Literary realism and semiotics analyze the craft of lifelikeness—how Erich Auerbach traces everyday reality from Homer to Woolf, Georg Lukács ties realism to social totality, and Roland Barthes exposes "useless" details generating the reality effect.',
-    thinkerNames: ['Erich Auerbach', 'Georg Lukács', 'Roland Barthes'],
-    featuredTheoristIds: ['auerbach', 'lukacs', 'barthes'],
+      'Literary realism, historicism, and race critique analyze the craft of lifelikeness—how Erich Auerbach traces everyday reality from Homer to Woolf, Georg Lukács and Fredric Jameson tie narrative form to history and totality, Toni Morrison uncovers the racialized imagination anchoring American realism, and Roland Barthes exposes details generating the reality effect.',
+    thinkerNames: ['Erich Auerbach', 'Georg Lukács', 'Fredric Jameson', 'Toni Morrison', 'Roland Barthes'],
+    featuredTheoristIds: ['auerbach', 'lukacs', 'jameson', 'morrison', 'barthes'],
   },
   {
     step: 5,
@@ -346,11 +346,11 @@ export const REALITY_STAGES: RealityStage[] = [
   {
     step: 9,
     title: 'Reality as virtual and synthetic',
-    question: 'Can digitally generated experiences constitute genuine realities?',
+    question: 'Can digitally generated experiences constitute genuine realities—and whose power do algorithms encode?',
     summary:
-      'In the era of virtual reality, generative AI, deepfakes, and algorithmic feeds, philosophers like David Chalmers argue that virtual worlds are genuine, non-illusory realities, while media theorists like N. Katherine Hayles examine cognitive assemblages shared by humans and machines.',
-    thinkerNames: ['David Chalmers', 'N. Katherine Hayles', 'Contemporary AI & Media Theory'],
-    featuredTheoristIds: ['chalmers', 'hayles'],
+      'In the era of virtual reality, generative AI, and algorithmic feeds, David Chalmers argues that virtual worlds are genuine, non-illusory realities, N. Katherine Hayles examines cognitive assemblages shared by humans and machines, and Ruha Benjamin exposes how "the New Jim Code" embeds racial and social hierarchies into automated reality.',
+    thinkerNames: ['David Chalmers', 'N. Katherine Hayles', 'Ruha Benjamin'],
+    featuredTheoristIds: ['chalmers', 'hayles', 'ruha-benjamin'],
   },
 ];
 
@@ -412,19 +412,19 @@ export const EMBEDDED_TRADITIONS: EmbeddedTradition[] = [
   },
   {
     id: 'reception-theory',
-    name: 'Reception Theory',
+    name: 'Reception Theory & Reader-Response',
     suggestedStrand: 'reader-play',
-    majorThinkers: ['Hans Robert Jauss', 'Wolfgang Iser', 'Stanley Fish'],
-    linkedTheoristIds: ['iser', 'barthes'],
-    focus: 'How readers fill textual gaps ("blanks") and how interpretive communities and horizons of expectation evolve over time.',
+    majorThinkers: ['Louise Rosenblatt', 'Wolfgang Iser', 'Hans Robert Jauss', 'Stanley Fish'],
+    linkedTheoristIds: ['rosenblatt', 'iser', 'fish', 'barthes'],
+    focus: 'How readers enter live transactions with texts, fill textual gaps ("blanks"), and interpret through shared interpretive communities.',
   },
   {
     id: 'trauma-memory',
-    name: 'Trauma & Memory Studies',
+    name: 'Trauma, Archive & Memory Studies',
     suggestedStrand: 'psyche-subject',
-    majorThinkers: ['Cathy Caruth', 'Dominick LaCapra', 'Marianne Hirsch'],
-    linkedTheoristIds: ['freud', 'lacan', 'derrida'],
-    focus: 'How catastrophic history resists linear narration, returning through repetition, testimony, silence, and postmemory.',
+    majorThinkers: ['Cathy Caruth', 'Saidiya Hartman', 'Christina Sharpe', 'Marianne Hirsch'],
+    linkedTheoristIds: ['freud', 'lacan', 'derrida', 'morrison', 'hartman', 'sharpe'],
+    focus: 'How catastrophic history resists linear narration, returning through repetition, archival silence, critical fabulation, and wake work.',
   },
   {
     id: 'disability-studies',
@@ -446,9 +446,9 @@ export const EMBEDDED_TRADITIONS: EmbeddedTradition[] = [
     id: 'cultural-studies',
     name: 'Cultural Studies',
     suggestedStrand: 'power-history',
-    majorThinkers: ['Richard Hoggart', 'Raymond Williams', 'Stuart Hall'],
-    linkedTheoristIds: ['hall', 'marx', 'adorno'],
-    focus: 'Reading everyday media, popular culture, subcultures, and encoding/decoding practices as sites of ideological struggle.',
+    majorThinkers: ['Raymond Williams', 'Stuart Hall', 'Fredric Jameson'],
+    linkedTheoristIds: ['hall', 'jameson', 'marx', 'adorno'],
+    focus: 'Reading everyday media, popular culture, late capitalism, and encoding/decoding practices as sites of ideological struggle.',
   },
   {
     id: 'media-ecology',
@@ -460,11 +460,11 @@ export const EMBEDDED_TRADITIONS: EmbeddedTradition[] = [
   },
   {
     id: 'digital-humanities',
-    name: 'Digital Humanities',
+    name: 'Digital Humanities & Algorithmic Critique',
     suggestedStrand: 'body-media',
-    majorThinkers: ['N. Katherine Hayles', 'Lev Manovich', 'Franco Moretti'],
-    linkedTheoristIds: ['hayles', 'moretti', 'chalmers'],
-    focus: 'Combining distant reading, algorithmic criticism, database aesthetics, and electronic literature to study culture at scale.',
+    majorThinkers: ['N. Katherine Hayles', 'Franco Moretti', 'Ruha Benjamin', 'Lev Manovich'],
+    linkedTheoristIds: ['hayles', 'moretti', 'chalmers', 'ruha-benjamin'],
+    focus: 'Combining distant reading, electronic literature, virtual realism, and critical interrogation of algorithmic bias and AI systems.',
   },
   {
     id: 'cognitive-literary',

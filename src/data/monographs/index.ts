@@ -10,6 +10,7 @@ import { VOL4B_MONOGRAPHS } from './vol4b_poststructuralism';
 import { VOL5A_MONOGRAPHS } from './vol5a_contemporary';
 import { VOL5B_MONOGRAPHS } from './vol5b_contemporary';
 import { VOL6_MONOGRAPHS } from './vol6_contemporary_late';
+import { VOL7_MONOGRAPHS } from './vol7_expanding_canon';
 
 export const MONOGRAPHS: Record<string, ScholarlyMonograph> = {
   ...VOL1A_MONOGRAPHS,
@@ -23,6 +24,7 @@ export const MONOGRAPHS: Record<string, ScholarlyMonograph> = {
   ...VOL5A_MONOGRAPHS,
   ...VOL5B_MONOGRAPHS,
   ...VOL6_MONOGRAPHS,
+  ...VOL7_MONOGRAPHS,
 };
 
 export function getScholarlyMonograph(id: string): ScholarlyMonograph {

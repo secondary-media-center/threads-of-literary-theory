@@ -25,10 +25,10 @@ import {
 } from './theoryGraph';
 import { getNextThemeMode, getThemePalette, THEME_ORDER, THEME_PALETTES } from './themePalette';
 
-test('dataset lineage integrity has zero dangling or self-referencing links across 63 thinkers and 13 strands', () => {
+test('dataset lineage integrity has zero dangling or self-referencing links across 71 thinkers and 13 strands', () => {
   const errors = validateLineageIntegrity(THEORISTS);
   assert.deepEqual(errors, []);
-  assert.equal(THEORISTS.length, 63);
+  assert.equal(THEORISTS.length, 71);
   assert.equal(THREADS.length, 13);
   assert.equal(ERAS.length, 7);
 
@@ -44,10 +44,12 @@ test('chronological sorting starts with Plato and spans into 21st-century theory
   const sorted = sortTheoristsChronologically(THEORISTS);
   assert.equal(sorted[0].id, 'plato');
   assert.equal(sorted[1].id, 'aristotle');
-  const lastIds = sorted.slice(-8).map((t) => t.id);
+  const lastIds = sorted.slice(-14).map((t) => t.id);
   assert.ok(lastIds.includes('chalmers'));
   assert.ok(lastIds.includes('simpson'));
   assert.ok(lastIds.includes('felski'));
+  assert.ok(lastIds.includes('sharpe'));
+  assert.ok(lastIds.includes('ruha-benjamin'));
 });
 
 test('all 13 conceptual strands have populated thinkers including newly elevated feminist, race, ecological, and reality traditions', () => {
@@ -113,7 +115,7 @@ test('9 Reality stages, Mimesis vs Reality table, and 13 embedded traditions lin
   );
 });
 
-test('every one of the 63 theorists has rich progressive deep analysis and reading practices', () => {
+test('every one of the 71 theorists has rich progressive deep analysis and reading practices', () => {
   for (const theorist of THEORISTS) {
     const deep = DEEP_ANALYSIS[theorist.id];
     assert.ok(deep, `Missing DEEP_ANALYSIS entry for ${theorist.id}`);
@@ -170,6 +172,64 @@ test('thinker comparison surfaces direct lineage, shared threads, and suggested 
   assert.ok(suggestions.some((t) => t.id === 'foucault' || t.id === 'crenshaw' || t.id === 'simpson'));
 });
 
+test('newly added theorists preserve requested starting works, lineages, and reader-response/archival dialogues', () => {
+  const expectedFirstWorks: Record<string, string> = {
+    jameson: 'The Political Unconscious',
+    morrison: 'Playing in the Dark',
+    rosenblatt: 'The Reader, the Text, the Poem',
+    hartman: 'Venus in Two Acts',
+    christian: 'The Race for Theory',
+    fish: 'Is There a Text in This Class?',
+    sharpe: 'In the Wake',
+    'ruha-benjamin': 'Race After Technology',
+  };
+
+  for (const [id, expectedPrefix] of Object.entries(expectedFirstWorks)) {
+    const t = THEORISTS.find((item) => item.id === id);
+    assert.ok(t, `Missing newly added theorist ${id}`);
+    assert.ok(
+      t.majorWorks[0].title.includes(expectedPrefix),
+      `${id} first majorWork should start with "${expectedPrefix}", got "${t.majorWorks[0].title}"`
+    );
+    const mono = MONOGRAPHS[id];
+    assert.ok(
+      mono.annotatedWorks[0].title.includes(expectedPrefix),
+      `${id} first annotatedWork should start with "${expectedPrefix}", got "${mono.annotatedWorks[0].title}"`
+    );
+  }
+
+  const jamesonEdges = getDirectConnections(THEORISTS, 'jameson');
+  assert.ok(jamesonEdges.ancestors.some((e) => e.sourceId === 'marx'));
+  assert.ok(jamesonEdges.ancestors.some((e) => e.sourceId === 'lukacs'));
+  assert.ok(jamesonEdges.ancestors.some((e) => e.sourceId === 'adorno'));
+
+  const hartmanEdges = getDirectConnections(THEORISTS, 'hartman');
+  assert.ok(hartmanEdges.ancestors.some((e) => e.sourceId === 'foucault'));
+  assert.ok(hartmanEdges.ancestors.some((e) => e.sourceId === 'dubois'));
+  assert.ok(hartmanEdges.ancestors.some((e) => e.sourceId === 'morrison'));
+
+  const fishEdges = getDirectConnections(THEORISTS, 'fish');
+  assert.ok(fishEdges.ancestors.some((e) => e.sourceId === 'rosenblatt'));
+  assert.ok(fishEdges.ancestors.some((e) => e.sourceId === 'iser'));
+
+  const rosenblattExp = getDeepTheoryExpansion(
+    THEORISTS.find((t) => t.id === 'rosenblatt')!,
+    MONOGRAPHS.rosenblatt,
+    DEEP_ANALYSIS.rosenblatt
+  );
+  assert.ok(rosenblattExp.theoreticalDialogues.some((d) => d.interlocutorId === 'iser'));
+
+  const hartmanExp = getDeepTheoryExpansion(
+    THEORISTS.find((t) => t.id === 'hartman')!,
+    MONOGRAPHS.hartman,
+    DEEP_ANALYSIS.hartman
+  );
+  assert.deepEqual(
+    hartmanExp.theoreticalDialogues.map((d) => d.interlocutorId),
+    ['foucault', 'dubois', 'morrison']
+  );
+});
+
 test('theme palette cycles cleanly through dark, light, and colourful modes with full 13-strand coverage', () => {
   assert.deepEqual(THEME_ORDER, ['dark', 'light', 'colourful']);
   assert.equal(getNextThemeMode('dark'), 'light');
@@ -205,8 +265,8 @@ test('canonical works bibliography extracts and sorts chronologically from BCE t
   assert.equal(grouped.length, 7);
 });
 
-test('every one of the 63 theorists has a complete graduate-level ScholarlyMonograph', () => {
-  assert.equal(Object.keys(MONOGRAPHS).length, 63);
+test('every one of the 71 theorists has a complete graduate-level ScholarlyMonograph', () => {
+  assert.equal(Object.keys(MONOGRAPHS).length, 71);
   for (const theorist of THEORISTS) {
     const m = MONOGRAPHS[theorist.id];
     assert.ok(m, `Missing MONOGRAPHS entry for ${theorist.id}`);
@@ -232,7 +292,7 @@ test('every one of the 63 theorists has a complete graduate-level ScholarlyMonog
   }
 });
 
-test('every one of the 63 theorists has a complete DeepTheoryExpansion including all encyclopedia modules', () => {
+test('every one of the 71 theorists has a complete DeepTheoryExpansion including all encyclopedia modules', () => {
   const validIds = new Set(THEORISTS.map((t) => t.id));
   for (const theorist of THEORISTS) {
     const deep = DEEP_ANALYSIS[theorist.id];

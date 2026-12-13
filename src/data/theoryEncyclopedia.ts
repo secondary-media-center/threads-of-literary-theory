@@ -1614,7 +1614,7 @@ const CURATED_ENCYCLOPEDIA: Record<string, TheoryEncyclopediaSupplement> = {
 };
 
 /**
- * Strand-tuned genre lenses and conceptual binary seeds ensuring every one of the 63
+ * Strand-tuned genre lenses and conceptual binary seeds ensuring every one of the 71
  * theorists receives deeply individualized, accurate, zero-filler encyclopedia modules.
  */
 const THREAD_ENCYCLOPEDIA_SEEDS: Record<
@@ -1985,7 +1985,7 @@ function buildSynthesizedEncyclopedia(
     },
   ];
 
-  // Build real clickable cross-thinker theoretical dialogues directly from the verified 63-thinker graph
+  // Build real clickable cross-thinker theoretical dialogues directly from the verified 71-thinker graph
   const { ancestors, descendants } = getDirectConnections(THEORISTS, theorist.id);
   const dialogueMap = new Map<string, TheoreticalDialogue>();
 
@@ -2081,12 +2081,79 @@ function buildSynthesizedEncyclopedia(
     },
   ];
 
+  const curatedDialogues: Record<string, TheoreticalDialogue[]> = {
+    rosenblatt: [
+      {
+        interlocutorId: 'iser',
+        interlocutorName: 'Wolfgang Iser',
+        pointOfConvergence:
+          'Both reject viewing the literary text as a self-contained static artifact, insisting that meaning occurs as a temporal, participatory event realized in the act of reading.',
+        pointOfRupture:
+          'Whereas Iser models an idealized "implied reader" filling phenomenological textual blanks ("gaps"), Rosenblatt draws on Deweyan pragmatism to center living, socially situated readers shifting between efferent and aesthetic stances.',
+        analyticalStakes:
+          'Comparing Rosenblatt and Iser clarifies whether reader-response begins from textually pre-structured gaps (phenomenological reception) or from a reciprocal ecological circuit between real reader and page (transactional theory).',
+      },
+      {
+        interlocutorId: 'fish',
+        interlocutorName: 'Stanley Fish',
+        pointOfConvergence:
+          'Both pioneer American reader-response criticism by rejecting New Critical autonomy and treating reading as an active, experiential process unfolding in time.',
+        pointOfRupture:
+          'Fish dissolves the text entirely into shared institutional "interpretive communities," whereas Rosenblatt preserves the printed text as an objective constraint guiding—while never determining—the reader’s evoked poem.',
+        analyticalStakes:
+          'Pitting Rosenblatt against Fish sharpens the core classroom debate over whether textual evidence anchors interpretation or is itself produced by communal conventions.',
+      },
+      {
+        interlocutorId: 'kant',
+        interlocutorName: 'Immanuel Kant',
+        pointOfConvergence:
+          'Both distinguish disinterested aesthetic attention from practical, instrumental knowledge-extraction.',
+        pointOfRupture:
+          'Rosenblatt democratizes Kantian aesthetics out of universal formal contemplation into an embodied, historically specific transaction accessible to ordinary classrooms.',
+        analyticalStakes:
+          'Moving from Kant to Rosenblatt shows how aesthetic experience becomes socially participatory without collapsing into mere subjective whim.',
+      },
+    ],
+    hartman: [
+      {
+        interlocutorId: 'foucault',
+        interlocutorName: 'Michel Foucault',
+        pointOfConvergence:
+          'Both treat the archive not as a neutral repository of facts, but as a system of power that governs what can be recorded, spoken, and remembered.',
+        pointOfRupture:
+          'Where Foucault’s "Lives of Infamous Men" analyzes state registers of European marginality, Hartman confronts the Atlantic slave ship and plantation ledger—where Black women appear primarily as cargo or violated property—inventing critical fabulation to strain against archival violence.',
+        analyticalStakes:
+          'Reading Hartman alongside Foucault exposes the racialized limits of traditional archival archaeology and models an ethics of writing when the archive itself is a mortuary.',
+      },
+      {
+        interlocutorId: 'dubois',
+        interlocutorName: 'W. E. B. Du Bois',
+        pointOfConvergence:
+          'Both excavate the unfinished project of Reconstruction and trace how the structural violence of racial slavery persists long after legal emancipation.',
+        pointOfRupture:
+          'Building on Du Bois’s historical sociology of the color line and Black Reconstruction, Hartman shifts focus toward enslaved girls’ and early twentieth-century Black women’s intimate, unarchived struggles inside "the afterlife of slavery."',
+        analyticalStakes:
+          'Pairing Du Bois and Hartman connects macro-historical critique of racial capitalism to intimate micro-histories of gendered survival and archival loss.',
+      },
+      {
+        interlocutorId: 'morrison',
+        interlocutorName: 'Toni Morrison',
+        pointOfConvergence:
+          'Both reckon with the silences of slavery’s historical record—Morrison through "The Site of Memory" and Beloved, Hartman through "Venus in Two Acts" and Wayward Lives.',
+        pointOfRupture:
+          'Where Morrison’s fiction uses imaginative rememory to enter interior lives left unrecorded, Hartman’s critical fabulation deliberately preserves historical gaps and conditional grammar ("might have") so narrative never disguises what the archive destroyed.',
+        analyticalStakes:
+          'Juxtaposing Morrison and Hartman illuminates the crucial boundary—and fertile collaboration—between literary invention and ethical historical scholarship.',
+      },
+    ],
+  };
+
   return {
     systemBlueprint,
     conceptualDistinctions,
     genreApplications,
     theoreticalEvolution,
-    theoreticalDialogues: Array.from(dialogueMap.values()).slice(0, 3),
+    theoreticalDialogues: curatedDialogues[theorist.id] ?? Array.from(dialogueMap.values()).slice(0, 3),
     textualMarkers,
   };
 }
@@ -2094,7 +2161,7 @@ function buildSynthesizedEncyclopedia(
 /**
  * Returns the comprehensive encyclopedic theory supplement (System Blueprint,
  * Conceptual Distinctions, Genre Matrix, Theoretical Evolution, Cross-Thinker
- * Dialogues, and Textual Markers) for any of the 63 theorists.
+ * Dialogues, and Textual Markers) for any of the 71 theorists.
  */
 export function getTheoryEncyclopediaSupplement(
   theorist: Theorist,

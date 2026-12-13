@@ -68,10 +68,10 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onSelectMenu('none')}
-          className="font-serif text-lg sm:text-2xl font-semibold tracking-tight transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="font-serif text-base sm:text-lg lg:text-xl xl:text-2xl font-semibold tracking-tight transition-colors whitespace-nowrap truncate min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
           style={{ color: palette.textPrimary }}
         >
-          The Thread of Reading
+          Threads of Literary Theory and Philosophy
         </button>
 
         {/* Zone 2: 4 concise single-line menu links */}

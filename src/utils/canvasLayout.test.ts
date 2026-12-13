@@ -16,7 +16,7 @@ import {
 
 test('Sero vertical layout orders Plato near top, Contemporary near bottom, and centers Reality axis', () => {
   const layout = computeWorldLayout(THEORISTS, ERAS, 'sero');
-  assert.equal(layout.nodes.length, 63);
+  assert.equal(layout.nodes.length, 71);
   assert.equal(layout.eraMarkers.length, 7);
   assert.equal(layout.threadLaneOffsets['reality-hyperreality'], layout.width / 2);
 
@@ -33,7 +33,7 @@ test('Sero vertical layout orders Plato near top, Contemporary near bottom, and 
 
 test('Regular horizontal layout sweeps left-to-right and centers Reality equator', () => {
   const layout = computeWorldLayout(THEORISTS, ERAS, 'regular');
-  assert.equal(layout.nodes.length, 63);
+  assert.equal(layout.nodes.length, 71);
   assert.equal(layout.threadLaneOffsets['reality-hyperreality'], layout.height / 2);
 
   const plato = layout.nodeMap.get('plato')!;
@@ -157,7 +157,7 @@ test('buildThreadedStrandPath weaves every strand through its belonging philosop
   }
 });
 
-test('Regular Screen layout guarantees zero overlapping thinker names, sigils, or era headers across all 63 nodes', () => {
+test('Regular Screen layout guarantees zero overlapping thinker names, sigils, or era headers across all 71 nodes', () => {
   const layout = computeWorldLayout(THEORISTS, ERAS, 'regular');
   const overlap = (
     a: { left: number; right: number; top: number; bottom: number },

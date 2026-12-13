@@ -94,7 +94,8 @@ test('formatCitation renders accurate APA 7th and MLA 9th strings with italic ti
   assert.ok(combined.includes('\n\n'));
 });
 
-test('every one of the 63 theorists has primary and secondary scholarly sources formatted cleanly in APA and MLA', () => {
+test('every one of the 71 theorists has primary and secondary scholarly sources formatted cleanly in APA and MLA', () => {
+  assert.equal(THEORISTS.length, 71);
   for (const theorist of THEORISTS) {
     const monograph = getScholarlyMonograph(theorist.id);
     const bib = getTheoristBibliography(theorist, monograph);
@@ -110,4 +111,12 @@ test('every one of the 63 theorists has primary and secondary scholarly sources 
       assert.notEqual(apa.plainText, mla.plainText, `${theorist.id}/${src.id}: APA and MLA should differ`);
     }
   }
+
+  // Verify Ruha Benjamin doesn't collide with Walter Benjamin
+  const ruha = THEORISTS.find((t) => t.id === 'ruha-benjamin')!;
+  const walter = THEORISTS.find((t) => t.id === 'benjamin')!;
+  const ruhaBib = getTheoristBibliography(ruha, getScholarlyMonograph(ruha.id));
+  const walterBib = getTheoristBibliography(walter, getScholarlyMonograph(walter.id));
+  assert.ok(ruhaBib.primary[0].title.includes('Race After Technology'));
+  assert.notEqual(ruhaBib.primary[0].id, walterBib.primary[0].id);
 });

@@ -2,7 +2,7 @@ import type { DeepAnalysis } from '../types/theory';
 import { EXPANDED_DEEP_ANALYSIS } from './expandedDeepAnalysis';
 
 /**
- * Deep progressive-disclosure scholarship for all 63 theorists across all 13 conceptual strands.
+ * Deep progressive-disclosure scholarship for all 71 theorists across all 13 conceptual strands.
  * Keeps initial glance calm while letting curious readers click into
  * substantial philosophical rigor, historical stakes, and practical reading methods.
  */

@@ -3834,7 +3834,7 @@ function buildSynthesizedExpansion(
 }
 
 /**
- * Returns the complete graduate-seminar DeepTheoryExpansion for any of the 63 theorists.
+ * Returns the complete graduate-seminar DeepTheoryExpansion for any of the 71 theorists.
  */
 export function getDeepTheoryExpansion(
   theorist: Theorist,

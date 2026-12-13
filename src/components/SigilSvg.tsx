@@ -10,7 +10,7 @@ interface SigilSvgProps {
 }
 
 /**
- * Pure vector SVG philosophical sigils for all 25 theorists —
+ * Pure vector SVG philosophical sigils for all 71 theorists —
  * razor-sharp at 4K (2160x3840) on Samsung The Sero across Dark, Light, and Colourful themes.
  */
 export function SigilSvg({
@@ -489,6 +489,92 @@ export function SigilSvg({
             <path d={`M ${-inner * 0.68} ${-inner * 0.62} Q ${-inner * 0.12} 0 ${-inner * 0.68} ${inner * 0.62}`} />
             <path d={`M ${inner * 0.68} ${-inner * 0.62} Q ${inner * 0.12} 0 ${inner * 0.68} ${inner * 0.62}`} />
             <line x1={-inner * 0.26} y1={0} x2={inner * 0.26} y2={0} />
+          </g>
+        );
+      case 'rosenblatt':
+        return (
+          <g>
+            {/* Transactional Live Circuit — reader and text arcs converging on the evoked poem */}
+            <path d={`M ${-inner * 0.72} ${-inner * 0.36} Q 0 ${-inner * 0.92} ${inner * 0.72} ${-inner * 0.36}`} />
+            <path d={`M ${inner * 0.72} ${inner * 0.36} Q 0 ${inner * 0.92} ${-inner * 0.72} ${inner * 0.36}`} />
+            <circle cx={-inner * 0.62} cy={0} r={inner * 0.14} />
+            <circle cx={inner * 0.62} cy={0} r={inner * 0.14} />
+            <circle cx={0} cy={0} r={inner * 0.22} fill={color} stroke="none" />
+          </g>
+        );
+      case 'morrison':
+        return (
+          <g>
+            {/* Playing in the Dark — shadowed Africanist crescent beside luminous literary sphere */}
+            <circle cx={0} cy={0} r={inner * 0.76} />
+            <path
+              d={`M ${-inner * 0.1} ${-inner * 0.74} A ${inner * 0.74} ${inner * 0.74} 0 0 0 ${-inner * 0.1} ${inner * 0.74} A ${inner * 0.48} ${inner * 0.74} 0 0 1 ${-inner * 0.1} ${-inner * 0.74} Z`}
+              fill={color}
+              fillOpacity={0.38}
+            />
+            <circle cx={inner * 0.34} cy={0} r={inner * 0.16} fill={color} stroke="none" />
+          </g>
+        );
+      case 'jameson':
+        return (
+          <g>
+            {/* Three Interpretive Horizons sliced by the Dialectical Axis ("Always historicize!") */}
+            <rect x={-inner * 0.78} y={-inner * 0.78} width={inner * 1.56} height={inner * 1.56} />
+            <rect x={-inner * 0.5} y={-inner * 0.5} width={inner * 1.0} height={inner * 1.0} />
+            <rect x={-inner * 0.24} y={-inner * 0.24} width={inner * 0.48} height={inner * 0.48} />
+            <line x1={-inner * 0.88} y1={inner * 0.88} x2={inner * 0.88} y2={-inner * 0.88} />
+          </g>
+        );
+      case 'fish':
+        return (
+          <g>
+            {/* Interpretive Communities — shared bracketing arcs constituting the central text line */}
+            <path d={`M ${-inner * 0.42} ${-inner * 0.78} Q ${-inner * 0.96} 0 ${-inner * 0.42} ${inner * 0.78}`} />
+            <path d={`M ${inner * 0.42} ${-inner * 0.78} Q ${inner * 0.96} 0 ${inner * 0.42} ${inner * 0.78}`} />
+            <path d={`M ${-inner * 0.18} ${-inner * 0.52} Q ${-inner * 0.54} 0 ${-inner * 0.18} ${inner * 0.52}`} />
+            <path d={`M ${inner * 0.18} ${-inner * 0.52} Q ${inner * 0.54} 0 ${inner * 0.18} ${inner * 0.52}`} />
+            <line x1={0} y1={-inner * 0.46} x2={0} y2={inner * 0.46} />
+          </g>
+        );
+      case 'christian':
+        return (
+          <g>
+            {/* Theorizing in Narrative Form — open living story-diamond rising over a rigid base */}
+            <polygon points={`0,${-inner * 0.86} ${inner * 0.68},0 0,${inner * 0.86} ${-inner * 0.68},0`} />
+            <path d={`M ${-inner * 0.48} ${inner * 0.12} Q 0 ${-inner * 0.38} ${inner * 0.48} ${inner * 0.12}`} />
+            <circle cx={0} cy={-inner * 0.34} r={inner * 0.14} fill={color} stroke="none" />
+          </g>
+        );
+      case 'hartman':
+        return (
+          <g>
+            {/* Critical Fabulation — fractured archival ledger crossed by counterfactual dashed arc */}
+            <polyline points={`${-inner * 0.72},${inner * 0.64} ${-inner * 0.72},${-inner * 0.68} ${inner * 0.22},${-inner * 0.68}`} />
+            <polyline points={`${inner * 0.72},${-inner * 0.64} ${inner * 0.72},${inner * 0.68} ${-inner * 0.22},${inner * 0.68}`} />
+            <path d={`M ${-inner * 0.5} ${inner * 0.36} Q 0 ${-inner * 0.42} ${inner * 0.5} ${-inner * 0.36}`} strokeDasharray="3 2.5" />
+            <circle cx={0} cy={0} r={inner * 0.16} fill={color} stroke="none" />
+          </g>
+        );
+      case 'sharpe':
+        return (
+          <g>
+            {/* In the Wake — diverging wake V-waves across horizon/redaction bars */}
+            <polyline points={`${-inner * 0.76},${-inner * 0.68} 0,${inner * 0.72} ${inner * 0.76},${-inner * 0.68}`} />
+            <polyline points={`${-inner * 0.44},${-inner * 0.68} 0,${inner * 0.22} ${inner * 0.44},${-inner * 0.68}`} />
+            <line x1={-inner * 0.82} y1={inner * 0.38} x2={inner * 0.82} y2={inner * 0.38} />
+            <line x1={-inner * 0.56} y1={-inner * 0.14} x2={inner * 0.56} y2={-inner * 0.14} strokeDasharray="4 3" />
+          </g>
+        );
+      case 'ruha-benjamin':
+        return (
+          <g>
+            {/* Abolitionist Counter-Code — fractured algorithmic matrix broken by central diamond */}
+            <line x1={-inner * 0.82} y1={-inner * 0.32} x2={inner * 0.82} y2={-inner * 0.32} strokeDasharray="3 3" />
+            <line x1={-inner * 0.82} y1={inner * 0.32} x2={inner * 0.82} y2={inner * 0.32} strokeDasharray="3 3" />
+            <line x1={-inner * 0.32} y1={-inner * 0.82} x2={-inner * 0.32} y2={inner * 0.82} strokeDasharray="3 3" />
+            <line x1={inner * 0.32} y1={-inner * 0.82} x2={inner * 0.32} y2={inner * 0.82} strokeDasharray="3 3" />
+            <polygon points={`0,${-inner * 0.72} ${inner * 0.72},0 0,${inner * 0.72} ${-inner * 0.72},0`} />
+            <circle cx={0} cy={0} r={inner * 0.18} fill={color} stroke="none" />
           </g>
         );
       case 'felski':
