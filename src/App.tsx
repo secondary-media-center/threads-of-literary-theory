@@ -8,10 +8,12 @@ import { THEORISTS } from './data/literaryTheoryData';
 import type {
   DisplayMode,
   EraId,
+  NucleusDomainId,
   ThemeMode,
   ThreadId,
   ThreadIllumination,
 } from './types/theory';
+import { toggleNucleusDomain } from './utils/nodeInteraction';
 import { getNextThemeMode, getThemePalette } from './utils/themePalette';
 import {
   clampDossierWidthPct,
@@ -81,6 +83,7 @@ export default function App() {
   const [threadIllumination, setThreadIllumination] = useState<ThreadIllumination>({
     kind: 'ambient',
   });
+  const [activeNucleusDomain, setActiveNucleusDomain] = useState<NucleusDomainId | null>(null);
   const [showStrandRibbons, setShowStrandRibbons] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [dossierOpen, setDossierOpen] = useState<boolean>(false);
@@ -305,12 +308,29 @@ export default function App() {
 
   const handleToggleAllThreads = useCallback(() => {
     setIsTouring(false);
+    setActiveNucleusDomain(null);
     setThreadIllumination((curr) => toggleAllThreads(curr));
   }, []);
 
   const handleToggleThread = useCallback((threadId: ThreadId) => {
     setIsTouring(false);
+    setActiveNucleusDomain(null);
     setThreadIllumination((curr) => toggleSingleThread(curr, threadId));
+  }, []);
+
+  const handleToggleNucleusCenter = useCallback(() => {
+    setIsTouring(false);
+    if (activeNucleusDomain !== null) {
+      setActiveNucleusDomain(null);
+      setThreadIllumination({ kind: 'all' });
+      return;
+    }
+    setThreadIllumination((curr) => toggleAllThreads(curr));
+  }, [activeNucleusDomain]);
+
+  const handleToggleNucleusDomain = useCallback((domainId: NucleusDomainId) => {
+    setIsTouring(false);
+    setActiveNucleusDomain((curr) => toggleNucleusDomain(curr, domainId));
   }, []);
 
   return (
@@ -357,12 +377,15 @@ export default function App() {
             themeMode={themeMode}
             selectedId={selectedId}
             threadIllumination={threadIllumination}
+            activeNucleusDomain={activeNucleusDomain}
             showStrandRibbons={showStrandRibbons}
             dossierOpen={dossierOpen}
             matchingIds={matchingIds}
             isTouring={isTouring}
             command={command}
             onSelectTheorist={handleSelectTheorist}
+            onToggleNucleusCenter={handleToggleNucleusCenter}
+            onToggleNucleusDomain={handleToggleNucleusDomain}
             onUserInteract={() => setIsTouring(false)}
           />
 
@@ -371,6 +394,7 @@ export default function App() {
             themeMode={themeMode}
             selectedTheorist={selectedTheorist}
             threadIllumination={threadIllumination}
+            activeNucleusDomain={activeNucleusDomain}
             showStrandRibbons={showStrandRibbons}
             dossierOpen={dossierOpen}
             searchQuery={searchQuery}
@@ -379,6 +403,7 @@ export default function App() {
             overlayOpen={activeMenu !== 'none'}
             onToggleAllThreads={handleToggleAllThreads}
             onToggleThread={handleToggleThread}
+            onClearNucleusDomain={() => setActiveNucleusDomain(null)}
             onToggleStrandRibbons={() => setShowStrandRibbons((v) => !v)}
             onSearchChange={setSearchQuery}
             onJumpToTheorist={handleSelectTheorist}
@@ -527,6 +552,7 @@ export default function App() {
           selectedTheorist={selectedTheorist}
           themeMode={themeMode}
           threadIllumination={threadIllumination}
+          activeNucleusDomain={activeNucleusDomain}
           initialWorksQuery={worksSearchSeed}
           onSelectGuideTab={(tab) => {
             setLastGuideTab(tab);

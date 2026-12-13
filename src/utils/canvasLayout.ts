@@ -91,6 +91,7 @@ export interface WorldLayout {
   mode: DisplayMode;
   width: number;
   height: number;
+  nucleusCenter: { x: number; y: number };
   nodes: CanvasNodeLayout[];
   nodeMap: Map<string, CanvasNodeLayout>;
   eraMarkers: CanvasEraMarker[];
@@ -141,19 +142,19 @@ export function computeWorldLayout(
   const eraMarkers: CanvasEraMarker[] = [];
 
   if (mode === 'sero' || mode === 'phone') {
-    // Vertical monolith flowing from Plato (top) to Contemporary (bottom)
-    // with Reality, Truth & Hyperreality anchored directly down the central spine.
-    // Phone mode refines width and spacing slightly so nodes and type stay crisp on narrow viewports.
+    // Vertical monolith flowing from the circular Philosophical Nucleus cloud at the top crown
+    // down beneath its title and cascading into Era I -> Contemporary with zero line crossings.
     const isPhone = mode === 'phone';
     const width = isPhone ? 780 : 980;
     const centerX = width / 2;
+    const nucleusCenter = { x: centerX, y: isPhone ? 175 : 195 };
     const laneSpread = isPhone ? 44 : 58;
     const threadLaneOffsets = {} as Record<ThreadId, number>;
     THREAD_LANE_ORDER.forEach((th, i) => {
       threadLaneOffsets[th] = centerX + (i - 6) * laneSpread;
     });
 
-    let cursorY = isPhone ? 150 : 160;
+    let cursorY = isPhone ? 540 : 590;
     const eraGap = isPhone ? 116 : 112;
     const itemStepY = isPhone ? 136 : 128;
     const sidePad = isPhone ? 175 : 235;
@@ -190,21 +191,12 @@ export function computeWorldLayout(
       cursorY += eraGap;
     });
 
-    const rawHeight = cursorY + 140;
-    const rawMidY = rawHeight / 2;
-    const nucleusSanctuary = isPhone ? 340 : 380;
-    nodes.forEach((n) => {
-      if (n.y >= rawMidY) n.y += nucleusSanctuary;
-    });
-    eraMarkers.forEach((m) => {
-      if (m.axisPos >= rawMidY) m.axisPos += nucleusSanctuary;
-    });
-
-    const height = rawHeight + nucleusSanctuary;
+    const height = cursorY + 140;
     return {
       mode,
       width,
       height,
+      nucleusCenter,
       nodes,
       nodeMap: new Map(nodes.map((n) => [n.id, n])),
       eraMarkers,
@@ -212,10 +204,11 @@ export function computeWorldLayout(
     };
   }
 
-  // Regular Screen: sweeping horizontal river flowing left (Plato) to right (Present)
+  // Regular Screen: sweeping horizontal river flowing left (Origin Astrolabe -> Plato) to right (Present)
   // with Reality, Truth & Hyperreality forming the central horizontal equator
   const height = 1060;
   const centerY = height / 2;
+  const nucleusCenter = { x: 220, y: centerY };
   const laneSpread = 56;
   const threadLaneOffsets = {} as Record<ThreadId, number>;
   THREAD_LANE_ORDER.forEach((th, i) => {
@@ -225,7 +218,7 @@ export function computeWorldLayout(
   const ERA_HEADER_SAFE_TOP = 142;
   const BOTTOM_SAFE_MAX = height - 48;
 
-  let cursorX = 250;
+  let cursorX = 620;
   const eraGap = 230;
   const baseStepX = 204;
   // 4-tier rhythmic vertical alternation keeps adjacent thinkers well-separated like notes on a staff
@@ -339,22 +332,12 @@ export function computeWorldLayout(
     cursorX += eraGap;
   });
 
-  const rawWidth = cursorX + 200;
-  const rawMidX = rawWidth / 2;
-  // Generous sanctuary clears both the central Nucleus Astrolabe rings and adjacent thinker labels
-  const nucleusSanctuary = 520;
-  nodes.forEach((n) => {
-    if (n.x >= rawMidX) n.x += nucleusSanctuary;
-  });
-  eraMarkers.forEach((m) => {
-    if (m.axisPos >= rawMidX) m.axisPos += nucleusSanctuary;
-  });
-
-  const width = rawWidth + nucleusSanctuary;
+  const width = cursorX + 200;
   return {
     mode,
     width,
     height,
+    nucleusCenter,
     nodes,
     nodeMap: new Map(nodes.map((n) => [n.id, n])),
     eraMarkers,
@@ -437,25 +420,22 @@ export function buildThreadedStrandPath(
     return { threadId, pathD: '', anchors };
   }
 
-  const nucleusX = layout.width / 2;
-  const nucleusY = layout.height / 2;
+  const nucleusX = layout.nucleusCenter.x;
+  const nucleusY = layout.nucleusCenter.y;
+  const isPhone = layout.mode === 'phone';
+  const coreR = isVertical ? (isPhone ? 96 : 116) : 104;
 
-  // Build ordered waypoints: for the Philosophical Nucleus spine, anchor directly through the central astrolabe
+  // Build ordered waypoints: for the Philosophical Nucleus spine, originate cleanly below the Nucleus cloud & title
   const waypoints: Array<{ x: number; y: number }> = [];
-  let insertedNucleus = false;
-
-  for (const node of belonging) {
-    if (isCentral && !insertedNucleus) {
-      const pastCenter = isVertical ? node.y > nucleusY : node.x > nucleusX;
-      if (pastCenter) {
-        waypoints.push({ x: nucleusX, y: nucleusY });
-        insertedNucleus = true;
-      }
-    }
-    waypoints.push({ x: node.x, y: node.y });
+  if (isCentral) {
+    waypoints.push(
+      isVertical
+        ? { x: nucleusX, y: nucleusY + coreR + 98 }
+        : { x: nucleusX + coreR + 72, y: nucleusY }
+    );
   }
-  if (isCentral && !insertedNucleus) {
-    waypoints.push({ x: nucleusX, y: nucleusY });
+  for (const node of belonging) {
+    waypoints.push({ x: node.x, y: node.y });
   }
 
   // Slight deterministic lateral separation so multiple strands passing between the same pair of thinkers
@@ -640,7 +620,7 @@ export function getDefaultCamera(
     return clampCamera(
       {
         x: layout.width / 2,
-        y: target ? target.y + 95 : 360,
+        y: target ? target.y - 30 : 380,
         zoom: Math.max(0.36, Math.min(1.0, zoom)),
       },
       layout
@@ -651,7 +631,7 @@ export function getDefaultCamera(
   const zoom = Math.min(0.95, Math.max(0.62, (viewportH * 0.84) / layout.height));
   return clampCamera(
     {
-      x: target ? target.x + 280 : 540,
+      x: target ? target.x + 120 : 640,
       y: layout.height / 2,
       zoom,
     },

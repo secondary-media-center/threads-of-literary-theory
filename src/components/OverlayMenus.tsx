@@ -9,7 +9,14 @@ import {
   REALITY_INQUIRY_MODES,
   REALITY_STAGES,
 } from '../data/strandsAndRealityData';
-import type { EraId, Theorist, ThemeMode, ThreadId, ThreadIllumination } from '../types/theory';
+import type {
+  EraId,
+  NucleusDomainId,
+  Theorist,
+  ThemeMode,
+  ThreadId,
+  ThreadIllumination,
+} from '../types/theory';
 import { getThemePalette } from '../utils/themePalette';
 import { getTheoristAtlasContext } from '../utils/theoristContext';
 import { extractCanonicalWorks, sortTheoristsChronologically } from '../utils/theoryGraph';
@@ -30,6 +37,7 @@ interface OverlayMenusProps {
   selectedTheorist: Theorist;
   themeMode: ThemeMode;
   threadIllumination: ThreadIllumination;
+  activeNucleusDomain?: NucleusDomainId | null;
   initialWorksQuery?: string;
   onSelectGuideTab: (tab: GuideTab) => void;
   onFocusTheorist?: (id: string) => void;
@@ -52,6 +60,7 @@ export function OverlayMenus({
   selectedTheorist,
   themeMode,
   threadIllumination,
+  activeNucleusDomain = null,
   initialWorksQuery = '',
   onSelectGuideTab,
   onFocusTheorist,
@@ -96,15 +105,17 @@ export function OverlayMenus({
     }
   }, [activeMenu, initialWorksQuery]);
 
-  // Dynamically align open Nucleus domain & stage with the currently chosen theorist
+  // Dynamically align open Nucleus domain & stage with the currently chosen dimension or theorist
   useEffect(() => {
-    if (atlasContext.matchingDomains[0]) {
+    if (activeNucleusDomain) {
+      setExpandedDomain(activeNucleusDomain);
+    } else if (atlasContext.matchingDomains[0]) {
       setExpandedDomain(atlasContext.matchingDomains[0].id);
     }
     if (atlasContext.matchingStages[0]) {
       setExpandedStage(atlasContext.matchingStages[0].step);
     }
-  }, [atlasContext.theorist.id, atlasContext.matchingDomains, atlasContext.matchingStages]);
+  }, [activeNucleusDomain, atlasContext.theorist.id, atlasContext.matchingDomains, atlasContext.matchingStages]);
 
   if (activeMenu === 'none') return null;
 

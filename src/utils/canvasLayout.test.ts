@@ -129,24 +129,43 @@ test('zoomCameraAroundPoint keeps the exact world point beneath the cursor stati
   assert.ok(Math.abs(worldAfterOut.y - worldBefore.y) < 0.01);
 });
 
-test('central Philosophical Nucleus sanctuary remains unobstructed by theorist nodes in all display modes', () => {
+test('Philosophical Nucleus circular cloud sits cleanly above the title and upstream of all 71 nodes in all display modes', () => {
   for (const mode of ['sero', 'regular', 'phone'] as const) {
     const layout = computeWorldLayout(THEORISTS, ERAS, mode);
-    const cx = layout.width / 2;
-    const cy = layout.height / 2;
+    const { x: nx, y: ny } = layout.nucleusCenter;
+    const isVertical = mode === 'sero' || mode === 'phone';
+
     for (const node of layout.nodes) {
-      const dist = Math.hypot(node.x - cx, node.y - cy);
+      const dist = Math.hypot(node.x - nx, node.y - ny);
       assert.ok(
-        dist >= 180,
+        dist >= 240,
         `Node ${node.id} in ${mode} mode is too close to the Philosophical Nucleus (${dist.toFixed(1)}px)`
       );
+      if (isVertical) {
+        assert.ok(
+          node.y > ny + 220,
+          `Node ${node.id} in ${mode} mode must sit strictly below the top Nucleus cloud`
+        );
+      } else {
+        assert.ok(
+          node.x > nx + 260,
+          `Node ${node.id} in ${mode} mode must sit strictly right of the Origin Nucleus cloud`
+        );
+      }
     }
   }
 });
 
-test('buildThreadedStrandPath weaves every strand through its belonging philosophers and anchors the Nucleus at canvas center', () => {
+test('buildThreadedStrandPath weaves every strand through its belonging philosophers and originates the Reality spine cleanly downstream of the Nucleus cloud', () => {
   for (const mode of ['sero', 'regular', 'phone'] as const) {
     const layout = computeWorldLayout(THEORISTS, ERAS, mode);
+    const isVertical = mode === 'sero' || mode === 'phone';
+    const isPhone = mode === 'phone';
+    const coreR = isVertical ? (isPhone ? 96 : 116) : 104;
+    const expectedOrigin = isVertical
+      ? `${layout.nucleusCenter.x.toFixed(1)} ${(layout.nucleusCenter.y + coreR + 98).toFixed(1)}`
+      : `${(layout.nucleusCenter.x + coreR + 72).toFixed(1)} ${layout.nucleusCenter.y.toFixed(1)}`;
+
     THREADS.forEach((thread, idx) => {
       const geom = buildThreadedStrandPath(thread.id, layout, idx);
       const expectedMembers = layout.nodes.filter((n) => n.theorist.threads.includes(thread.id));
@@ -169,8 +188,8 @@ test('buildThreadedStrandPath weaves every strand through its belonging philosop
 
       if (thread.id === 'reality-hyperreality') {
         assert.ok(
-          geom.pathD.includes(`${(layout.width / 2).toFixed(1)} ${(layout.height / 2).toFixed(1)}`),
-          `Central Philosophical Nucleus spine must pass through exact canvas center in ${mode}`
+          geom.pathD.startsWith(`M ${expectedOrigin}`),
+          `Philosophical Nucleus spine must originate cleanly downstream of the Nucleus title in ${mode}`
         );
       }
     });

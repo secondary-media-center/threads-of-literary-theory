@@ -20,9 +20,11 @@ import {
 import { useEffect, useState } from 'react';
 import { ERAS, THEORISTS, THREADS } from '../data/literaryTheoryData';
 import { MONOGRAPHS } from '../data/monographs';
+import { NUCLEUS_DOMAINS } from '../data/strandsAndRealityData';
 import type {
   DisplayMode,
   EraId,
+  NucleusDomainId,
   Theorist,
   ThemeMode,
   ThreadId,
@@ -39,6 +41,7 @@ interface CanvasHudProps {
   themeMode: ThemeMode;
   selectedTheorist: Theorist;
   threadIllumination: ThreadIllumination;
+  activeNucleusDomain?: NucleusDomainId | null;
   showStrandRibbons: boolean;
   dossierOpen: boolean;
   searchQuery: string;
@@ -47,6 +50,7 @@ interface CanvasHudProps {
   overlayOpen?: boolean;
   onToggleAllThreads: () => void;
   onToggleThread: (threadId: ThreadId) => void;
+  onClearNucleusDomain?: () => void;
   onToggleStrandRibbons: () => void;
   onSearchChange: (q: string) => void;
   onJumpToTheorist: (id: string, openDossier?: boolean, initialTab?: ChamberTab) => void;
@@ -65,6 +69,7 @@ export function CanvasHud({
   themeMode,
   selectedTheorist,
   threadIllumination,
+  activeNucleusDomain = null,
   showStrandRibbons,
   dossierOpen,
   searchQuery,
@@ -73,6 +78,7 @@ export function CanvasHud({
   overlayOpen = false,
   onToggleAllThreads,
   onToggleThread,
+  onClearNucleusDomain,
   onToggleStrandRibbons,
   onSearchChange,
   onJumpToTheorist,
@@ -109,6 +115,9 @@ export function CanvasHud({
   const foundationalStrands = THREADS.filter((t) => t.group === 'foundational');
   const expandedStrands = THREADS.filter((t) => t.group === 'expanded');
   const realityActive = activeThreadId === 'reality-hyperreality';
+  const activeDomainDef = activeNucleusDomain
+    ? NUCLEUS_DOMAINS.find((d) => d.id === activeNucleusDomain) ?? null
+    : null;
 
   const isPhone = displayMode === 'phone';
   const topBtnClass = isPhone
@@ -228,21 +237,29 @@ export function CanvasHud({
               type="button"
               onClick={() => {
                 setStrandsOpen(false);
+                if (activeDomainDef && onClearNucleusDomain) {
+                  onClearNucleusDomain();
+                  return;
+                }
                 onToggleThread('reality-hyperreality');
               }}
               data-testid="reality-axis-toggle"
-              aria-pressed={realityActive}
+              aria-pressed={realityActive || Boolean(activeDomainDef)}
               title={
-                realityActive
-                  ? 'The Philosophical Nucleus illuminated — click again to turn off'
-                  : 'Illuminate The Philosophical Nucleus: Reality, Truth & Existence'
+                activeDomainDef
+                  ? `Showing Nucleus dimension: ${activeDomainDef.name} — click to clear`
+                  : realityActive
+                    ? 'The Philosophical Nucleus illuminated — click again to turn off'
+                    : 'Illuminate The Philosophical Nucleus: Reality, Truth & Existence'
               }
               className={topBtnClass}
               style={{
-                backgroundColor: realityActive ? palette.surfaceElevatedBg : palette.surfaceBg,
-                borderColor: realityActive
-                  ? palette.threadColors['reality-hyperreality']
-                  : palette.border,
+                backgroundColor:
+                  realityActive || activeDomainDef ? palette.surfaceElevatedBg : palette.surfaceBg,
+                borderColor:
+                  realityActive || activeDomainDef
+                    ? palette.threadColors['reality-hyperreality']
+                    : palette.border,
                 color: palette.textPrimary,
               }}
             >
@@ -251,7 +268,7 @@ export function CanvasHud({
                 className="w-2 sm:w-2.5 h-[2px] shrink-0"
                 style={{ backgroundColor: palette.threadColors['reality-hyperreality'] }}
               />
-              <span>Nucleus</span>
+              <span>{activeDomainDef ? `Nucleus · ${activeDomainDef.name}` : 'Nucleus'}</span>
             </button>
 
             {/* Compact 12-Strand Compass Selector */}

@@ -191,7 +191,7 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
       'Relational & Situated Being (Heidegger, Latour): entities exist through disclosure, assemblages, and networks of translation.',
       'Object-Oriented & Nonhuman Realism (Harman, Morton): nonhuman objects and hyperobjects possess real being independent of human correlation.',
     ],
-    featuredTheoristIds: ['plato', 'aristotle', 'heidegger', 'harman', 'latour'],
+    featuredTheoristIds: ['plato', 'aristotle', 'heidegger', 'sartre', 'latour', 'haraway', 'morton', 'harman'],
   },
   {
     id: 'epistemology',
@@ -205,7 +205,7 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
       'Transcendental Limits (Kant): the mind structures appearances (phenomena) while things-in-themselves remain beyond direct access.',
       'Historical & Discursive Truth (Nietzsche, Foucault): every epoch organizes what counts as true through metaphors, archives, and power-knowledge.',
     ],
-    featuredTheoristIds: ['descartes', 'hume', 'kant', 'nietzsche', 'foucault'],
+    featuredTheoristIds: ['descartes', 'hume', 'kant', 'nietzsche', 'wittgenstein', 'foucault', 'fish', 'christian', 'hartman'],
   },
   {
     id: 'metaphysics',
@@ -219,7 +219,7 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
       'Deconstruction of Presence (Derrida): no self-identical origin escapes writing, trace, and différance.',
       'Plural & Possible Worlds (Doležel, Chalmers): fictional heterocosms and virtual worlds possess genuine, internally coherent world-structures.',
     ],
-    featuredTheoristIds: ['plato', 'hegel', 'derrida', 'dolezel', 'chalmers'],
+    featuredTheoristIds: ['plato', 'hegel', 'marx', 'derrida', 'dolezel', 'jameson', 'chalmers'],
   },
   {
     id: 'phenomenology',
@@ -233,7 +233,7 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
       'Being-in-the-World & Hermeneutics (Heidegger, Gadamer): understanding happens inside historical horizons and language rather than from outside them.',
       'Readerly Concretization (Iser, Barthes): a literary world comes alive only as readers bridge textual blanks and sensory details.',
     ],
-    featuredTheoristIds: ['husserl', 'heidegger', 'gadamer', 'iser', 'barthes'],
+    featuredTheoristIds: ['husserl', 'heidegger', 'gadamer', 'beauvoir', 'barthes', 'iser', 'rosenblatt', 'felski'],
   },
   {
     id: 'axiology',
@@ -247,7 +247,7 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
       'Ethical Responsibility (Levinas, Nussbaum): literature trains moral attention and answers the irreducible face of the Other.',
       'Liberatory Critique (hooks): aesthetic and cultural values are inseparable from justice, love, and naming interlocking systems of domination.',
     ],
-    featuredTheoristIds: ['kant', 'adorno', 'levinas', 'nussbaum', 'hooks'],
+    featuredTheoristIds: ['longinus', 'burke', 'kant', 'wollstonecraft', 'arnold', 'wilde', 'adorno', 'levinas', 'nussbaum', 'hooks', 'morrison', 'sharpe'],
   },
   {
     id: 'hyperreality',
@@ -261,7 +261,7 @@ export const NUCLEUS_DOMAINS: NucleusDomain[] = [
       'Precession of Simulacra (Baudrillard): models and signs generate a hyperreal order without a recoverable physical original.',
       'Virtual Realism & Algorithmic Power (Chalmers, Hayles, Ruha Benjamin): synthetic worlds can be genuinely real spaces while automated code encodes social hierarchies.',
     ],
-    featuredTheoristIds: ['baudrillard', 'mcluhan', 'chalmers', 'hayles', 'ruha-benjamin'],
+    featuredTheoristIds: ['benjamin', 'mcluhan', 'baudrillard', 'hayles', 'chalmers', 'ruha-benjamin'],
   },
 ];
 

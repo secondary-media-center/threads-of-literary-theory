@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getCanvasNodeVisualState, resolveNodeTapAction } from './nodeInteraction';
+import {
+  getCanvasNodeVisualState,
+  resolveNodeTapAction,
+  toggleNucleusDomain,
+} from './nodeInteraction';
 
 test('resolveNodeTapAction lights up a new theorist on first tap and opens on second tap', () => {
   // Tap 1 on an unselected thinker when dossier is closed: illuminate without opening drawer
@@ -71,4 +75,37 @@ test('getCanvasNodeVisualState keeps Phone resting names brighter than Sero/dark
 
   assert.equal(phoneDimmedSearch.labelOpacity, 0.25);
   assert.equal(phoneDimmedSearch.sigilEmphasis, 0.2);
+});
+
+test('toggleNucleusDomain and domainFocus isolate individual Philosophical Nucleus dimensions cleanly', () => {
+  assert.equal(toggleNucleusDomain(null, 'epistemology'), 'epistemology');
+  assert.equal(toggleNucleusDomain('epistemology', 'hyperreality'), 'hyperreality');
+  assert.equal(toggleNucleusDomain('hyperreality', 'hyperreality'), null);
+
+  const matched = getCanvasNodeVisualState({
+    displayMode: 'sero',
+    themeMode: 'dark',
+    isSelected: false,
+    isHovered: false,
+    inChain: false,
+    isMatch: true,
+    threadIlluminationKind: 'ambient',
+    domainFocus: 'match',
+  });
+  const dimmed = getCanvasNodeVisualState({
+    displayMode: 'sero',
+    themeMode: 'dark',
+    isSelected: false,
+    isHovered: false,
+    inChain: false,
+    isMatch: true,
+    threadIlluminationKind: 'ambient',
+    domainFocus: 'dim',
+  });
+
+  assert.equal(matched.labelOpacity, 1);
+  assert.ok(matched.sigilEmphasis >= 0.95);
+  assert.equal(matched.useBrightLifespan, true);
+  assert.ok(dimmed.labelOpacity < 0.35);
+  assert.ok(dimmed.sigilEmphasis < 0.35);
 });

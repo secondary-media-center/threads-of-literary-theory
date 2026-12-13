@@ -419,30 +419,6 @@ export function TheoristDossier({
                 </span>
                 <span>{theorist.movement}</span>
               </p>
-
-              {/* Clickable Conceptual Strands (toggles thread live on left canvas without closing monograph) */}
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs">
-                {theoristThreads.map((th) => {
-                  const color = palette.threadColors[th.id];
-                  return (
-                    <button
-                      key={th.id}
-                      type="button"
-                      onClick={() => onSelectThread?.(th.id)}
-                      title={`Toggle ${th.name} thread on canvas`}
-                      className="inline-flex items-center gap-1.5 font-medium hover:underline underline-offset-4 cursor-pointer focus-visible:outline-2"
-                      style={{ color }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="inline-block w-3 h-[2px]"
-                        style={{ backgroundColor: color }}
-                      />
-                      <span>{th.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
 
@@ -591,6 +567,30 @@ export function TheoristDossier({
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Clickable Conceptual Strands — full header width on phones so long strand titles fit cleanly on one line */}
+        <div className="mt-2.5 sm:pl-[76px] flex flex-wrap items-start gap-x-3.5 gap-y-1.5 text-[11px] sm:text-xs">
+          {theoristThreads.map((th) => {
+            const color = palette.threadColors[th.id];
+            return (
+              <button
+                key={th.id}
+                type="button"
+                onClick={() => onSelectThread?.(th.id)}
+                title={`Toggle ${th.name} thread on canvas`}
+                className="inline-flex items-start gap-1.5 text-left font-medium leading-snug hover:underline underline-offset-4 cursor-pointer focus-visible:outline-2"
+                style={{ color }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-3 h-[2px] shrink-0 mt-[7px] sm:mt-[7.5px]"
+                  style={{ backgroundColor: color }}
+                />
+                <span>{th.name}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* 7-Lens Scholarly Monograph Navigation Bar (Sources strictly rightmost after Lineage) */}
